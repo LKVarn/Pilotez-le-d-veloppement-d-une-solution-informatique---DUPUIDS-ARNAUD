@@ -36,6 +36,8 @@ public class Share  {
     private String file_password;
     
     //Hours properties
+    @Column(name = "expiration_date", nullable = false)
+    private LocalDateTime expiration_date;
     @CreationTimestamp
     @Column(name = "created_at")
     private LocalDateTime created_at;
