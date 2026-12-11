@@ -1,6 +1,7 @@
 package com.datashare.backend.service;
 
 import com.datashare.backend.entities.File;
+import com.datashare.backend.entities.Share;
 import com.datashare.backend.entities.User;
 import com.datashare.backend.Repository.FileRepository;
 
@@ -24,6 +25,7 @@ public class FileService {
 
     private final FileRepository fileRepository;
 
+    //#region CRUD
     // Créer un nouveau fichier
     public File createFile(File file) {
         return fileRepository.save(file);
@@ -50,17 +52,19 @@ public class FileService {
     }
 
     // Modifier les informations d'un fichier
-    public void updateFile(Long id, String name, String description, User owner, String path) {
+    public void updateFile(Long id, String name, String description, Share share, User owner, String path) {
         File file = fileRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("File not found with id: " + id));
 
         file.setName(name);
         file.setDescription(description);
+        file.setShare(share);
         file.setOwner(owner);
         file.setPath(path);
 
         fileRepository.save(file);
     }
+    //#endregion
 
     // Télécharger le contenu physique d'un fichier à partir de son identifiant
     public byte[] downloadFile(Long id) throws IOException {
