@@ -21,8 +21,7 @@ public class ShareService {
 
     private final ShareRepository shareRepository;
 
-
-    //CRUD
+    //#region CRUD
     // Créer un nouveau Share
     public Share createShare(Share share) {
         return shareRepository.save(share);
@@ -53,6 +52,7 @@ public class ShareService {
         return shareRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Share not found with id: " + id));
     }
+    //#endregion
 
 
     // Récupérer la liste de tous les shares
