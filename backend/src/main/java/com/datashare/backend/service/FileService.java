@@ -1,9 +1,9 @@
 package com.datashare.backend.service;
 
 import com.datashare.backend.entities.File;
-import com.datashare.backend.entities.Share;
 import com.datashare.backend.entities.User;
 import com.datashare.backend.Repository.FileRepository;
+import com.datashare.backend.config.Ressource;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -24,6 +24,7 @@ import lombok.extern.slf4j.Slf4j;
 public class FileService {
 
     private final FileRepository fileRepository;
+    private final Ressource ressource;
 
     //#region CRUD
     // Créer un nouveau fichier
@@ -52,36 +53,48 @@ public class FileService {
     }
 
     // Modifier les informations d'un fichier
-    public void updateFile(Long id, String name, String description, Share share, User owner, String path) {
+    public void updateFile(Long id, String name, String description, User owner, String file_token, String password, Integer expiration_delay) {
         File file = fileRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("File not found with id: " + id));
 
         file.setName(name);
-        file.setDescription(description);
-        file.setShare(share);
         file.setOwner(owner);
-        file.setPath(path);
+        file.setFileToken(file_token);
+        file.setPassword(password);
+        file.setExpirationDelay(expiration_delay);
 
         fileRepository.save(file);
     }
     //#endregion
 
-    // Télécharger le contenu physique d'un fichier à partir de son identifiant
-    public byte[] downloadFile(Long id) throws IOException {
+// Télécharger le contenu physique d'un fichier à partir de son identifiant
+public byte[] downloadFile(Long id) throws IOException {
 
-        File file = fileRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "File not found with id: " + id
-                ));
+    // Récupérer les informations du fichier
+    File file = fileRepository.findById(id)
+            .orElseThrow(() -> new IllegalArgumentException(
+                    "File not found with id: " + id
+            ));
 
-        Path path = Path.of(file.getPath());
+    // Récupérer le dossier de stockage
+    Path uploadDirectory = ressource.getUploadDirectory();
 
-        if (!Files.exists(path)) {
-            throw new IllegalArgumentException("Physical file not found");
-        }
+    // Construire le chemin complet du fichier
+    Path filePath = uploadDirectory.resolve(file.getName()).normalize();
 
-        return Files.readAllBytes(path);
+    // Vérifier que le fichier se trouve bien dans le dossier autorisé
+    if (!filePath.startsWith(uploadDirectory)) {
+        throw new SecurityException("Invalid file path");
     }
+
+    // Vérifier que le fichier existe
+    if (!Files.exists(filePath)) {
+        throw new IllegalArgumentException("Physical file not found");
+    }
+
+    // Retourner le contenu du fichier
+    return Files.readAllBytes(filePath);
+}
 
     // Récupérer tous les fichiers appartenant à un utilisateur
     public List<File> getFilesByUserId(Long userId) {

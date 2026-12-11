@@ -30,18 +30,15 @@ public class File  {
     
     @Column(name = "name", length = 100,nullable = false)
     private String name;
-    @Column(name = "description", length = 100,  nullable = false)
-    private String description;
-
-    @OneToOne
-    @Column(name = "share", nullable = false)
-    private Share share;
-    
     @ManyToOne
     @Column(name = "owner", nullable = false)
     private User owner;
-    @Column (name = "path", nullable = false)
-    private String path;
+    @Column(name = "file_token", nullable = false, unique = true)
+    private String fileToken;
+    @Column (name= "password", nullable = true)
+    private String password;
+    @Column(name = "expiration_delay", nullable = false)
+    private Integer expirationDelay;
     
     @CreationTimestamp
     @Column(name = "created_at")
