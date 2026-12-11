@@ -28,6 +28,7 @@ public class Share  {
     private Long id;
     
     @Column(name = "file_id", nullable = false, unique=true)
+    @OneToOne
     private File file_id;
     @Column(name = "share_link", nullable = false)
     private String share_link;

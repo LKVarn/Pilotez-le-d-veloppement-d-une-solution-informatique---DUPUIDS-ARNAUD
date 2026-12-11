@@ -34,7 +34,7 @@ public class User  {
     private String lastName;
     
     //Online Identity
-    @Column(name = "username", nullable = false, unique = true;)
+    @Column(name = "username", nullable = false, unique = true)
     private String username;
     @Column (name = "password", nullable = false)
     private String password;
