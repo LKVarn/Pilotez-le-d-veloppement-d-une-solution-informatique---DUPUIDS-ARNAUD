@@ -1,7 +1,6 @@
 package com.datashare.backend.entities;
 
 import java.time.LocalDateTime;
-import java.util.Date;
 
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -11,6 +10,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -34,9 +34,9 @@ public class File  {
     
     @ManyToOne
     @Column(name = "owner", nullable = false)
-    private user owner;
+    private User owner;
     @Column (name = "path", nullable = false)
-    private Text path;
+    private String path;
     
     @CreationTimestamp
     @Column(name = "created_at")
