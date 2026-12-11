@@ -46,7 +46,7 @@ public class FileService {
     // Récupérer un fichier à partir de son identifiant
     public File getFileById(Long id) {
         return fileRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Student not found with id: " + id));
+                .orElseThrow(() -> new IllegalArgumentException("File not found with id: " + id));
     }
 
     // Modifier les informations d'un fichier
