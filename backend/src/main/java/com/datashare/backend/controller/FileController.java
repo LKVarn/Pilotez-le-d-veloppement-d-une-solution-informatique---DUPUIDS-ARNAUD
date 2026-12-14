@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.datashare.backend.dto.FileDTOSimplified;
 import com.datashare.backend.entities.File;
@@ -37,6 +38,7 @@ public class FileController {
     private final FileService fileService;
     private final FileDtoSimplifiedMapper fileDtoSimplifiedMapper;
     private final UserService userService;
+    private final MultipartFile multipartFile;
 
     // Créer un fichier
     @PostMapping("/file")
@@ -59,7 +61,7 @@ public class FileController {
         file.setFileToken(UUID.randomUUID().toString());
         file.setExpirationDelay(expirationDelay);
 
-        fileService.createFile(file);
+        fileService.createFile(multipartFile, file);
         return ResponseEntity.status(HttpStatus.CREATED).body(file.getFileToken());
     }
 
