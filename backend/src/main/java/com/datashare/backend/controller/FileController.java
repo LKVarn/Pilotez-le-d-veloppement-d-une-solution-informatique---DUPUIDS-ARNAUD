@@ -1,8 +1,11 @@
 package com.datashare.backend.controller;
 
+import java.io.IOException;
 import java.util.List;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,53 +33,58 @@ public class FileController {
     private final FileService fileService;
     private final FileDtoMapper fileDtoMapper;
 
-    //créer un fichier
+    // créer un fichier
     @PostMapping("/file")
     public ResponseEntity<?> createFile(@Valid @RequestBody FileDTO fileDto) {
         fileService.createFile(fileDtoMapper.toEntity(fileDto));
         return new ResponseEntity<>(HttpStatus.CREATED);
     }
 
-    //liste de tout les fichiers
+    // liste de tout les fichiers
     @GetMapping("/file/list")
     public ResponseEntity<List<File>> getAllFiles() {
         return ResponseEntity.ok(fileService.getAllFile());
     }
 
-    //liste de tout les fichiers d'un utilisateur
+    // liste de tout les fichiers d'un utilisateur
     @GetMapping("/file/list/{id}")
     public ResponseEntity<List<File>> getAllFilesByUserID(@PathVariable Long id) {
         return ResponseEntity.ok(fileService.getFilesByUserId(id));
 
     }
 
-    //information du fichier
+    // information du fichier
     @GetMapping("/file/{id}")
     public ResponseEntity<File> getFileInformation(@PathVariable Long id) {
         return ResponseEntity.ok(fileService.getFileById(id));
 
     }
 
-    //modification du fichier
+    // modification du fichier
     @PutMapping("file/{id}")
     public ResponseEntity<Void> updateFileInfo(@PathVariable Long id, @Valid @RequestBody FileDTOModify request) {
         fileService.updateFile(id, request.name(), request.password(), request.expirationDelay());
         return ResponseEntity.noContent().build();
     }
 
-    //suppression du fichier 
+    // suppression du fichier
     @DeleteMapping("file/{id}")
     public ResponseEntity<Void> deleteFile(@PathVariable Long id) {
         fileService.deleteFile(id);
         return ResponseEntity.noContent().build();
     }
 
-    /*
-    //téléchargement du fichier
-    @GetMapping("file/download/{id}")
-    public ResponseEntity<Void> downloadFile(@PathVariable Long id) {
-    }
-    */
+    // Téléchargement du fichier
+    @GetMapping("/file/download/{id}")
+    public ResponseEntity<byte[]> downloadFile(@PathVariable Long id) throws IOException {
 
-    
+        byte[] fileContent = fileService.downloadFile(id);
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"file_" + id + "\"")
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(fileContent);
+    }
+
 }
