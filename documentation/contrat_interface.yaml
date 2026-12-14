@@ -1,0 +1,695 @@
+openapi: 3.0.3
+
+info:
+  title: Site de téléchargement - API
+  description: |
+    API REST permettant la gestion des utilisateurs et des fichiers d'une
+    plateforme de téléchargement.
+
+    Les échanges utilisent JSON (UTF-8) sur HTTPS. Les routes protégées
+    nécessitent un Bearer Token.
+
+    Règles principales :
+    - Un utilisateur ne peut modifier ou supprimer que son propre compte.
+    - Un utilisateur ne peut modifier ou supprimer que ses propres fichiers.
+    - Un fichier inactif ne peut pas être téléchargé.
+    - Un fichier protégé nécessite la vérification de son mot de passe.
+    - Les mots de passe et les tokens ne sont jamais retournés dans les réponses.
+  version: 1.0.0
+
+servers:
+  - url: https://localhost:3000/api/v1
+    description: Serveur local (adapter l'URL selon l'environnement)
+
+tags:
+  - name: Utilisateurs
+    description: Inscription, connexion et gestion du compte utilisateur
+  - name: Fichiers
+    description: Création, consultation, modification et téléchargement des fichiers
+
+paths:
+  /user/register:
+    post:
+      tags: [Utilisateurs]
+      summary: Inscrire un utilisateur
+      description: Crée un compte utilisateur. Cette opération ne nécessite pas d'authentification.
+      operationId: registerUser
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRegistration'
+            example:
+              firstname: Jean
+              lastname: Dupont
+              username: JeanDupont
+              password: MotDePasse123
+      responses:
+        '201':
+          description: Utilisateur créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              example:
+                id: 1
+                firstname: Jean
+                lastname: Dupont
+                username: JeanDupont
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Nom d'utilisateur déjà utilisé
+
+  /user/login:
+    post:
+      tags: [Utilisateurs]
+      summary: Connecter un utilisateur
+      description: Authentifie un utilisateur et retourne un Bearer Token.
+      operationId: loginUser
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCredentials'
+            example:
+              username: JeanDupont
+              password: MotDePasse123
+      responses:
+        '200':
+          description: Connexion réussie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+              example:
+                token: exemple_token
+                tokenType: Bearer
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /user/me:
+    get:
+      tags: [Utilisateurs]
+      summary: Consulter l'utilisateur connecté
+      operationId: getCurrentUser
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Informations de l'utilisateur connecté
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              example:
+                id: 1
+                firstname: Jean
+                lastname: Dupont
+                username: JeanDupont
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /user/{id}:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    put:
+      tags: [Utilisateurs]
+      summary: Modifier les informations d'un utilisateur
+      description: Un utilisateur ne peut modifier que son propre compte.
+      operationId: updateUser
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdate'
+            example:
+              firstname: Nouveau_Jean
+              lastname: Nouveau_Dupont
+              username: Nouveau_JeanDupont
+      responses:
+        '200':
+          description: Utilisateur modifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              example:
+                id: 1
+                firstname: Nouveau_Jean
+                lastname: Nouveau_Dupont
+                username: Nouveau_JeanDupont
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Utilisateurs]
+      summary: Supprimer un utilisateur
+      description: Un utilisateur ne peut supprimer que son propre compte. Le comportement concernant ses fichiers doit être défini par l'implémentation.
+      operationId: deleteUser
+      security:
+        - BearerAuth: []
+      responses:
+        '204':
+          description: Compte utilisateur supprimé
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /file:
+    post:
+      tags: [Fichiers]
+      summary: Créer un fichier
+      description: Envoie un fichier. Le mot de passe est facultatif et la date d'expiration est obligatoire.
+      operationId: createFile
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, expirationDate]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Fichier à envoyer
+                description:
+                  type: string
+                  description: Phrase explicative du fichier
+                password:
+                  type: string
+                  format: password
+                  description: Mot de passe de protection (facultatif)
+                expirationDate:
+                  type: string
+                  format: date-time
+                  description: Date et heure d'expiration
+            encoding:
+              file:
+                contentType: application/octet-stream
+      responses:
+        '201':
+          description: Fichier créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileCreated'
+              example:
+                id: 42
+                name: document.pdf
+                size: 204800
+                isActive: true
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '413':
+          description: Fichier trop volumineux
+        '415':
+          description: Type de fichier non pris en charge
+
+  /file/list:
+    get:
+      tags: [Fichiers]
+      summary: Consulter la liste de tous les fichiers
+      description: Retourne les fichiers avec les informations de leur propriétaire et leur statut.
+      operationId: getAllFiles
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Liste des fichiers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileList'
+              example:
+                files:
+                  - id: 42
+                    name: document.pdf
+                    owner:
+                      id: 1
+                      username: JeanDupont
+                    isActive: true
+                  - id: 43
+                    name: image.png
+                    owner:
+                      id: 2
+                      username: Marie
+                    isActive: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /file/list/{id}:
+    get:
+      tags: [Fichiers]
+      summary: Consulter les fichiers d'un propriétaire
+      operationId: getFilesByOwner
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: Fichiers du propriétaire
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnedFileList'
+              example:
+                files:
+                  - id: 42
+                    name: document.pdf
+                    isActive: true
+                  - id: 43
+                    name: image.png
+                    isActive: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /file/{id}:
+    parameters:
+      - $ref: '#/components/parameters/FileId'
+    get:
+      tags: [Fichiers]
+      summary: Consulter les informations d'un fichier
+      description: Le mot de passe du fichier n'est jamais retourné.
+      operationId: getFile
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Informations du fichier
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileDetails'
+              example:
+                id: 42
+                name: document.pdf
+                size: 204800
+                owner: JeanDupont
+                isActive: true
+                expirationDate: '2027-01-01T00:00:00Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Fichiers]
+      summary: Modifier les informations d'un fichier
+      description: Un utilisateur ne peut modifier que ses propres fichiers. Le mot de passe est facultatif et n'est jamais renvoyé.
+      operationId: updateFile
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FileUpdate'
+            example:
+              name: nouveau-nom.pdf
+              password: NouveauMotDePasse
+              isActive: true
+              expirationDate: '2027-06-01T00:00:00Z'
+      responses:
+        '200':
+          description: Fichier modifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileUpdated'
+              example:
+                id: 42
+                name: nouveau-nom.pdf
+                isActive: true
+                expirationDate: '2027-06-01T00:00:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Fichiers]
+      summary: Supprimer un fichier
+      description: Un utilisateur ne peut supprimer que ses propres fichiers.
+      operationId: deleteFile
+      security:
+        - BearerAuth: []
+      responses:
+        '204':
+          description: Fichier supprimé, aucune donnée retournée
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /file/download/{id}:
+    get:
+      tags: [Fichiers]
+      summary: Télécharger un fichier
+      description: |
+        Retourne directement le contenu binaire du fichier.
+        Le header X-File-Password est nécessaire uniquement si le fichier
+        est protégé par un mot de passe. Cette route peut être appelée sans
+        Bearer Token selon la configuration décrite dans le contrat.
+      operationId: downloadFile
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/FileId'
+        - name: X-File-Password
+          in: header
+          required: false
+          description: Mot de passe du fichier, uniquement si celui-ci est protégé.
+          schema:
+            type: string
+            format: password
+      responses:
+        '200':
+          description: Contenu binaire du fichier
+          headers:
+            Content-Disposition:
+              description: Nom du fichier téléchargé
+              schema:
+                type: string
+                example: attachment; filename="document.pdf"
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: Mot de passe de fichier incorrect
+        '403':
+          description: Fichier inactif ou téléchargement non autorisé
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: "Token d'authentification transmis sous la forme Authorization: Bearer <token>."
+
+  parameters:
+    UserId:
+      name: id
+      in: path
+      required: true
+      description: Identifiant numérique de l'utilisateur
+      schema:
+        type: integer
+        format: int64
+        example: 1
+    FileId:
+      name: id
+      in: path
+      required: true
+      description: Identifiant numérique du fichier
+      schema:
+        type: integer
+        format: int64
+        example: 42
+
+  responses:
+    BadRequest:
+      description: Requête invalide
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Authentification absente ou invalide
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Action interdite
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Ressource introuvable
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+  schemas:
+    UserRegistration:
+      type: object
+      required: [firstname, lastname, username, password]
+      properties:
+        firstname:
+          type: string
+          example: Jean
+        lastname:
+          type: string
+          example: Dupont
+        username:
+          type: string
+          example: JeanDupont
+        password:
+          type: string
+          format: password
+          example: MotDePasse123
+
+    UserCredentials:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          example: JeanDupont
+        password:
+          type: string
+          format: password
+          example: MotDePasse123
+
+    UserUpdate:
+      type: object
+      properties:
+        firstname:
+          type: string
+          description: Nouveau prénom de l'utilisateur
+        lastname:
+          type: string
+          description: Nouveau nom de l'utilisateur
+        username:
+          type: string
+          description: Nouveau pseudonyme
+        password:
+          type: string
+          format: password
+          description: Nouveau mot de passe, si modification souhaitée
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        firstname:
+          type: string
+          example: Jean
+        lastname:
+          type: string
+          example: Dupont
+        username:
+          type: string
+          example: JeanDupont
+
+    LoginResponse:
+      type: object
+      required: [token, tokenType]
+      properties:
+        token:
+          type: string
+          description: Token d'authentification
+          example: exemple_token
+        tokenType:
+          type: string
+          enum: [Bearer]
+          example: Bearer
+
+    FileOwner:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        username:
+          type: string
+          example: JeanDupont
+
+    FileCreated:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 42
+        name:
+          type: string
+          example: document.pdf
+        size:
+          type: integer
+          format: int64
+          description: Taille du fichier en octets
+          example: 204800
+        isActive:
+          type: boolean
+          example: true
+
+    FileListItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 42
+        name:
+          type: string
+          example: document.pdf
+        owner:
+          $ref: '#/components/schemas/FileOwner'
+        isActive:
+          type: boolean
+          example: true
+
+    FileList:
+      type: object
+      properties:
+        files:
+          type: array
+          items:
+            $ref: '#/components/schemas/FileListItem'
+
+    OwnedFileListItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 42
+        name:
+          type: string
+          example: document.pdf
+        isActive:
+          type: boolean
+          example: true
+
+    OwnedFileList:
+      type: object
+      properties:
+        files:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnedFileListItem'
+
+    FileDetails:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 42
+        name:
+          type: string
+          example: document.pdf
+        size:
+          type: integer
+          format: int64
+          example: 204800
+        owner:
+          type: string
+          example: JeanDupont
+        isActive:
+          type: boolean
+          example: true
+        expirationDate:
+          type: string
+          format: date-time
+          example: '2027-01-01T00:00:00Z'
+      # Aucun champ password : le mot de passe ne doit pas être exposé.
+
+    FileUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          example: nouveau-nom.pdf
+        password:
+          type: string
+          format: password
+          description: Nouveau mot de passe du fichier
+        isActive:
+          type: boolean
+          example: true
+        expirationDate:
+          type: string
+          format: date-time
+          example: '2027-06-01T00:00:00Z'
+
+    FileUpdated:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 42
+        name:
+          type: string
+          example: nouveau-nom.pdf
+        isActive:
+          type: boolean
+          example: true
+        expirationDate:
+          type: string
+          format: date-time
+          example: '2027-06-01T00:00:00Z'
+      # Aucun champ password : le mot de passe ne doit pas être exposé.
+
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Une erreur est survenue
+        statusCode:
+          type: integer
+          example: 400
