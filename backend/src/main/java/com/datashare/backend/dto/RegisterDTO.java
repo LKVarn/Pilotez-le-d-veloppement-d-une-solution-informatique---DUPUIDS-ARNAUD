@@ -1,17 +1,18 @@
+
 package com.datashare.backend.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import lombok.Data;
 
-@Data
-public class RegisterDTO {
+public record RegisterDTO(
     @NotBlank
-    private String firstName;
-    @NotBlank
-    private String lastName;
-    @NotBlank
-    private String login;
-    @NotBlank
-    private String password;
+    String firstName,
 
-}
+    @NotBlank
+    String lastName,
+
+    @NotBlank
+    String login,
+
+    @NotBlank
+    String password
+) {}

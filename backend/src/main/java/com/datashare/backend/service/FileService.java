@@ -1,7 +1,6 @@
 package com.datashare.backend.service;
 
 import com.datashare.backend.entities.File;
-import com.datashare.backend.entities.User;
 import com.datashare.backend.Repository.FileRepository;
 import com.datashare.backend.config.Ressource;
 
@@ -53,13 +52,11 @@ public class FileService {
     }
 
     // Modifier les informations d'un fichier
-    public void updateFile(Long id, String name, User owner, String file_token, String password, Integer expiration_delay) {
+    public void updateFile(Long id, String name, String password, Integer expiration_delay) {
         File file = fileRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("File not found with id: " + id));
 
         file.setName(name);
-        file.setOwner(owner);
-        file.setFileToken(file_token);
         file.setPassword(password);
         file.setExpirationDelay(expiration_delay);
 

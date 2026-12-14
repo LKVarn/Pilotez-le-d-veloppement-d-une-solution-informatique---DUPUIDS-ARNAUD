@@ -1,21 +1,26 @@
+
 package com.datashare.backend.dto;
 
 import com.datashare.backend.entities.User;
 
 import jakarta.validation.constraints.NotBlank;
-import lombok.Data;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
-@Data
-public class FileDTO {
-	@NotBlank
-    private String name;
-	@NotBlank
-    private User owner;
+public record FileDTO(
     @NotBlank
-    private String fileToken;
-    @NotBlank
-    private String password;
-    @NotBlank
-    private Integer expirationDelay;
+    String name,
 
-}
+    @NotNull
+    User owner,
+
+    @NotBlank
+    String fileToken,
+
+    @NotBlank
+    String password,
+
+    @NotNull
+    @Positive
+    Integer expirationDelay
+) {}
