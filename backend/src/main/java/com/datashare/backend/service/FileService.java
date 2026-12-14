@@ -53,7 +53,7 @@ public class FileService {
     }
 
     // Modifier les informations d'un fichier
-    public void updateFile(Long id, String name, String description, User owner, String file_token, String password, Integer expiration_delay) {
+    public void updateFile(Long id, String name, User owner, String file_token, String password, Integer expiration_delay) {
         File file = fileRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("File not found with id: " + id));
 
