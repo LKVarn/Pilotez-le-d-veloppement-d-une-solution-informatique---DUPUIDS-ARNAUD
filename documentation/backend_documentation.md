@@ -1,19 +1,14 @@
 # DataShare --- Documentation technique
 
-> Documentation de référence évolutive pour l'API DataShare, développée
-> avec Java et Spring Boot.\
-> Cette documentation décrit les conventions générales du projet et le
-> fonctionnement du `FileController` fourni. Elle est conçue pour rester
-> valable que le code utilise des classes Java, des `record`, des DTO,
-> des entités JPA, des interfaces ou des services.
-
 ------------------------------------------------------------------------
 
 ## 1. Présentation du projet
 
-DataShare est une API REST destinée à gérer des utilisateurs et des
-fichiers : création, consultation, modification, suppression et
-téléchargement.
+DataShare est une plateforme web de partage de fichiers permettant aux utilisateurs de déposer, gérer et partager des fichiers de manière simple et sécurisée.
+
+Le projet repose sur plusieurs fonctionnalités principales : la gestion des comptes utilisateurs, le dépôt et l'administration des fichiers, la définition de durées d'expiration, la protection des téléchargements par mot de passe et un tableau de bord personnel.
+
+L'objectif est de proposer un espace centralisé permettant à chaque utilisateur de garder le contrôle sur ses fichiers, leur disponibilité et leurs conditions d'accès.
 
 Les responsabilités sont réparties entre plusieurs couches :
 
@@ -38,39 +33,31 @@ et la persistance.
 Le projet utilise ou prévoit d'utiliser les technologies suivantes (à
 confirmer avec le `pom.xml` réel) :
 
-  -----------------------------------------------------------------------
-  Technologie                         Rôle
-  ----------------------------------- -----------------------------------
-  Java 21                             Langage et plateforme
+### Dépendances principales
 
-  Spring Boot                         Démarrage et configuration de
-                                      l'application
+| Technologie | Version / configuration | Rôle |
+|---|---|---|
+| Java | 21 | Langage de développement |
+| Spring Boot | 4.2.0 | Framework principal |
+| Spring Data JPA | Version gérée par Spring Boot | Persistance et accès aux données |
+| PostgreSQL | Version gérée par Spring Boot | Base de données relationnelle |
+| Spring Security | Version gérée par Spring Boot | Sécurité et authentification |
+| OAuth2 Resource Server | Version gérée par Spring Boot | Validation des tokens Bearer / JWT |
+| Spring WebMVC | Version gérée par Spring Boot | Création de l'API REST |
+| Jakarta Validation | Version gérée par Spring Boot | Validation des DTO et des requêtes |
+| MapStruct | 1.6.3 | Conversion entre DTO et entités |
+| Lombok | Version gérée par Spring Boot | Génération de code Java |
+| Docker Compose | Intégration Spring Boot | Intégration avec l'environnement Docker |
 
-  Spring Web                          Création des endpoints REST
+### Dépendances de tests
 
-  Spring Data JPA                     Accès aux données
+| Dépendance | Version / configuration | Rôle |
+|---|---|---|
+| `spring-boot-starter-data-jpa-test` | 4.2.0 (gérée par Spring Boot) | Tests liés à la persistance et aux repositories |
+| `spring-boot-starter-security-test` | 4.2.0 (gérée par Spring Boot) | Tests liés à la sécurité et à l'authentification |
+| `spring-boot-starter-webmvc-test` | 4.2.0 (gérée par Spring Boot) | Tests des Controllers et des endpoints HTTP |
 
-  PostgreSQL                          Base de données relationnelle
-
-  Spring Security                     Authentification et autorisations
-
-  OAuth2 Resource Server / JWT        Validation des jetons Bearer
-
-  Jakarta Validation                  Validation des DTO (`@NotBlank`,
-                                      `@NotNull`, etc.)
-
-  MapStruct                           Conversion entre DTO et entités
-
-  Lombok                              Réduction du code répétitif dans
-                                      les classes compatibles
-  -----------------------------------------------------------------------
-
-Les versions exactes doivent être vérifiées dans `pom.xml`. Les imports
-et APIs disponibles dépendent des versions utilisées.
-
-## 3. Organisation conseillée du code
-
-Exemple d'organisation Maven :
+## 3. Organisation du code
 
 ``` text
 src/
