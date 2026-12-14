@@ -14,6 +14,9 @@ info:
     - Un utilisateur ne peut modifier ou supprimer que ses propres fichiers.
     - Un fichier inactif ne peut pas être téléchargé.
     - Un fichier protégé nécessite la vérification de son mot de passe.
+    - À expiration, un fichier est automatiquement désactivé, rendu inaccessible
+      puis supprimé définitivement.
+    - Un fichier expiré ne peut jamais être réactivé.
     - Les mots de passe et les tokens ne sont jamais retournés dans les réponses.
   version: 1.0.0
 
@@ -177,7 +180,10 @@ paths:
     post:
       tags: [Fichiers]
       summary: Créer un fichier
-      description: Envoie un fichier. Le mot de passe est facultatif et la date d'expiration est obligatoire.
+      description: >
+        Envoie un fichier. Le mot de passe est facultatif et la date d'expiration
+        est obligatoire. À expiration, le fichier est automatiquement désactivé,
+        rendu inaccessible puis supprimé définitivement.
       operationId: createFile
       security:
         - BearerAuth: []
@@ -320,7 +326,10 @@ paths:
     put:
       tags: [Fichiers]
       summary: Modifier les informations d'un fichier
-      description: Un utilisateur ne peut modifier que ses propres fichiers. Le mot de passe est facultatif et n'est jamais renvoyé.
+      description: >
+        Un utilisateur ne peut modifier que ses propres fichiers.
+        Un fichier expiré ne peut pas être réactivé.
+        Le mot de passe est facultatif et n'est jamais renvoyé.
       operationId: updateFile
       security:
         - BearerAuth: []
@@ -379,8 +388,10 @@ paths:
       description: |
         Retourne directement le contenu binaire du fichier.
         Le header X-File-Password est nécessaire uniquement si le fichier
-        est protégé par un mot de passe. Cette route peut être appelée sans
-        Bearer Token selon la configuration décrite dans le contrat.
+        est protégé par un mot de passe.
+        Cette route peut être appelée sans Bearer Token.
+        Un fichier désactivé, expiré ou supprimé est inaccessible
+        et retourne une erreur 404.
       operationId: downloadFile
       security: []
       parameters:
@@ -408,10 +419,8 @@ paths:
                 format: binary
         '401':
           description: Mot de passe de fichier incorrect
-        '403':
-          description: Fichier inactif ou téléchargement non autorisé
         '404':
-          $ref: '#/components/responses/NotFound'
+          description: Fichier inexistant, désactivé, expiré ou supprimé.
 
 components:
   securitySchemes:
@@ -659,6 +668,9 @@ components:
           description: Nouveau mot de passe du fichier
         isActive:
           type: boolean
+          description: >
+            Permet d'activer ou désactiver manuellement le fichier.
+            Un fichier expiré ne peut pas être réactivé.
           example: true
         expirationDate:
           type: string
