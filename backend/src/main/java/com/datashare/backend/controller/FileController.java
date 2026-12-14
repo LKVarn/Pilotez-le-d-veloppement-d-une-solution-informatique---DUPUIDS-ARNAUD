@@ -38,30 +38,30 @@ public class FileController {
     private final FileDtoSimplifiedMapper fileDtoSimplifiedMapper;
     private final UserService userService;
 
-// Créer un fichier
-@PostMapping("/file")
-public ResponseEntity<Void> createFile(
-        @Valid @RequestBody FileDTOSimplified fileDtoSimplified,
-        @AuthenticationPrincipal UserDetails userDetails) {
+    // Créer un fichier
+    @PostMapping("/file")
+    public ResponseEntity<String> createFile(
+            @Valid @RequestBody FileDTOSimplified fileDtoSimplified,
+            @AuthenticationPrincipal UserDetails userDetails) {
 
-    // Récupération du propriétaire connecté
-    User owner = userService.getCurrentUser();
+        // Récupération du propriétaire connecté
+        User owner = userService.getCurrentUser();
 
-    // Attribution de la durée d'expiration (7 jours par défaut)
-    Integer expirationDelay = fileDtoSimplified.expirationDelay() != null
-            ? fileDtoSimplified.expirationDelay()
-            : 7;
+        // Attribution de la durée d'expiration (7 jours par défaut)
+        Integer expirationDelay = fileDtoSimplified.expirationDelay() != null
+                ? fileDtoSimplified.expirationDelay()
+                : 7;
 
-    // Conversion du DTO en entité
-    File file = fileDtoSimplifiedMapper.toEntity(fileDtoSimplified);
+        // Conversion du DTO en entité
+        File file = fileDtoSimplifiedMapper.toEntity(fileDtoSimplified);
 
-    file.setOwner(owner);
-    file.setFileToken(UUID.randomUUID().toString());
-    file.setExpirationDelay(expirationDelay);
+        file.setOwner(owner);
+        file.setFileToken(UUID.randomUUID().toString());
+        file.setExpirationDelay(expirationDelay);
 
-    fileService.createFile(file);
-    return ResponseEntity.status(HttpStatus.CREATED).build();
-}
+        fileService.createFile(file);
+        return ResponseEntity.status(HttpStatus.CREATED).body(file.getFileToken());
+    }
 
     // liste de tout les fichiers
     @GetMapping("/file/list")

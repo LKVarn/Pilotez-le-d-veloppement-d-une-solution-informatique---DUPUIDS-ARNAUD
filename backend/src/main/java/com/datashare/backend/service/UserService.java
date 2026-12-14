@@ -43,14 +43,13 @@ public class UserService {
     }
 
     // Modifier les informations d'un User
-    public void updateUser(Long id, String firstname, String lastname, String username, String password) {
+    public void updateUser(Long id, String firstname, String lastname, String username) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Share not found with id: " + id));
 
         user.setFirstName(firstname);
         user.setLastName(lastname);
         user.setUsername(username);
-        user.setPassword(password);
 
         userRepository.save(user);
     }
@@ -59,6 +58,12 @@ public class UserService {
     public User getUserByID(Long id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Share not found with id: " + id));
+    }
+
+    // Récupérer un User à partir de son username
+    public User getUserByUsername(String username) {
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("Share not found with username: " + username));
     }
     // #endregion
 
@@ -94,7 +99,7 @@ public class UserService {
         return userRepository.findAll();
     }
 
-        public void register(User user) {
+    public void register(User user) {
         Assert.notNull(user, "User must not be null");
         log.info("Registering new user");
 
