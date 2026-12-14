@@ -4,9 +4,14 @@ import com.datashare.backend.entities.User;
 import com.datashare.backend.Repository.UserRepository;
 
 import java.util.List;
+import java.util.Optional;
 
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.Assert;
 
 import jakarta.transaction.Transactional;
 
@@ -20,6 +25,8 @@ import lombok.extern.slf4j.Slf4j;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
     // #region CRUD
     // Créer un nouveau User
@@ -55,6 +62,20 @@ public class UserService {
     }
     // #endregion
 
+    public String login(String login, String password) {
+        Assert.notNull(login, "Login must not be null");
+        Assert.notNull(password, "Password must not be null");
+
+        Optional<User> user = userRepository.findByUsername(login);
+        if (user.isPresent() && passwordEncoder.matches(password, user.get().getPassword())) {
+            UserDetails userDetails = org.springframework.security.core.userdetails.User.builder()
+                    .username(login).password(password).build();
+            return jwtService.generateToken(userDetails);
+        } else {
+            throw new BadCredentialsException("Invalid credentials");
+        }
+    }
+
     // Récupérer les informations de l'utilisateur connecté
     public User getCurrentUser() {
 
@@ -71,6 +92,18 @@ public class UserService {
     public List<User> getAllUsers() {
         log.info("Find All Users");
         return userRepository.findAll();
+    }
+
+        public void register(User user) {
+        Assert.notNull(user, "User must not be null");
+        log.info("Registering new user");
+
+        Optional<User> optionalUser = userRepository.findByUsername(user.getUsername());
+        if (optionalUser.isPresent()) {
+            throw new IllegalArgumentException("User with login " + user.getUsername() + " already exists");
+        }
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
+        userRepository.save(user);
     }
 
 }
