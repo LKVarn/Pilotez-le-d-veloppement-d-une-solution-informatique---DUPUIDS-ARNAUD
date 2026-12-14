@@ -2,11 +2,14 @@ package com.datashare.backend.controller;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,11 +19,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.datashare.backend.dto.FileDTO;
-import com.datashare.backend.dto.FileDTOModify;
+import com.datashare.backend.dto.FileDTOSimplified;
 import com.datashare.backend.entities.File;
-import com.datashare.backend.mapper.FileDtoMapper;
+import com.datashare.backend.entities.User;
+import com.datashare.backend.mapper.FileDtoSimplifiedMapper;
 import com.datashare.backend.service.FileService;
+import com.datashare.backend.service.UserService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -31,14 +35,33 @@ import lombok.RequiredArgsConstructor;
 public class FileController {
 
     private final FileService fileService;
-    private final FileDtoMapper fileDtoMapper;
+    private final FileDtoSimplifiedMapper fileDtoSimplifiedMapper;
+    private final UserService userService;
 
-    // créer un fichier
-    @PostMapping("/file")
-    public ResponseEntity<?> createFile(@Valid @RequestBody FileDTO fileDto) {
-        fileService.createFile(fileDtoMapper.toEntity(fileDto));
-        return new ResponseEntity<>(HttpStatus.CREATED);
-    }
+// Créer un fichier
+@PostMapping("/file")
+public ResponseEntity<Void> createFile(
+        @Valid @RequestBody FileDTOSimplified fileDtoSimplified,
+        @AuthenticationPrincipal UserDetails userDetails) {
+
+    // Récupération du propriétaire connecté
+    User owner = userService.getCurrentUser();
+
+    // Attribution de la durée d'expiration (7 jours par défaut)
+    Integer expirationDelay = fileDtoSimplified.expirationDelay() != null
+            ? fileDtoSimplified.expirationDelay()
+            : 7;
+
+    // Conversion du DTO en entité
+    File file = fileDtoSimplifiedMapper.toEntity(fileDtoSimplified);
+
+    file.setOwner(owner);
+    file.setFileToken(UUID.randomUUID().toString());
+    file.setExpirationDelay(expirationDelay);
+
+    fileService.createFile(file);
+    return ResponseEntity.status(HttpStatus.CREATED).build();
+}
 
     // liste de tout les fichiers
     @GetMapping("/file/list")
@@ -62,7 +85,7 @@ public class FileController {
 
     // modification du fichier
     @PutMapping("file/{id}")
-    public ResponseEntity<Void> updateFileInfo(@PathVariable Long id, @Valid @RequestBody FileDTOModify request) {
+    public ResponseEntity<Void> updateFileInfo(@PathVariable Long id, @Valid @RequestBody FileDTOSimplified request) {
         fileService.updateFile(id, request.name(), request.password(), request.expirationDelay());
         return ResponseEntity.noContent().build();
     }

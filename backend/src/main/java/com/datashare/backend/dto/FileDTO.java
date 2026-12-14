@@ -14,7 +14,6 @@ public record FileDTO(
     @NotNull
     User owner,
 
-    @NotBlank
     String fileToken,
 
     @NotBlank
