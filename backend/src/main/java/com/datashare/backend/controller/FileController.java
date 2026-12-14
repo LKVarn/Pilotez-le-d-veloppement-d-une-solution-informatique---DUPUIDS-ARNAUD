@@ -29,7 +29,9 @@ import com.datashare.backend.service.UserService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @RestController
 @RequestMapping
 @RequiredArgsConstructor
@@ -62,18 +64,21 @@ public class FileController {
         file.setExpirationDelay(expirationDelay);
 
         fileService.createFile(multipartFile, file);
+        log.info("Fichier Créé");
         return ResponseEntity.status(HttpStatus.CREATED).body(file.getFileToken());
     }
 
     // liste de tout les fichiers
     @GetMapping("/file/list")
     public ResponseEntity<List<File>> getAllFiles() {
+        log.debug("Liste des fichiers retournés: " + fileService.getAllFile());
         return ResponseEntity.ok(fileService.getAllFile());
     }
 
     // liste de tout les fichiers d'un utilisateur
     @GetMapping("/file/list/{id}")
     public ResponseEntity<List<File>> getAllFilesByUserID(@PathVariable Long id) {
+        log.debug("Liste des fichiers de l'utilisateur: " + userService.getUserByID(id) + ": " + fileService.getFilesByUserId(id));
         return ResponseEntity.ok(fileService.getFilesByUserId(id));
 
     }
@@ -81,6 +86,7 @@ public class FileController {
     // information du fichier
     @GetMapping("/file/{id}")
     public ResponseEntity<File> getFileInformation(@PathVariable Long id) {
+        log.debug("Informations du fichier consulté: " + fileService.getFileById(id));
         return ResponseEntity.ok(fileService.getFileById(id));
 
     }
@@ -89,6 +95,7 @@ public class FileController {
     @PutMapping("file/{id}")
     public ResponseEntity<Void> updateFileInfo(@PathVariable Long id, @Valid @RequestBody FileDTOSimplified request) {
         fileService.updateFile(id, request.name(), request.password(), request.expirationDelay());
+        log.info("Le fichier: " + fileService.getFileById(id) + " a été modifié");
         return ResponseEntity.noContent().build();
     }
 
@@ -96,6 +103,7 @@ public class FileController {
     @DeleteMapping("file/{id}")
     public ResponseEntity<Void> deleteFile(@PathVariable Long id) {
         fileService.deleteFile(id);
+        log.info("Le fichier: " + fileService.getFileById(id) + " a été supprimé");
         return ResponseEntity.noContent().build();
     }
 
@@ -105,6 +113,7 @@ public class FileController {
 
         byte[] fileContent = fileService.downloadFile(id);
 
+        log.info("Le fichier: " + fileService.getFileById(id) + " a été téléchargé");
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION,
                         "attachment; filename=\"file_" + id + "\"")

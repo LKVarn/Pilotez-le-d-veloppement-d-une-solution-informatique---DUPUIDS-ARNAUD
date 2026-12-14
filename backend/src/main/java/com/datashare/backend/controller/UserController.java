@@ -2,6 +2,8 @@ package com.datashare.backend.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -21,6 +23,7 @@ import com.datashare.backend.entities.User;
 import com.datashare.backend.mapper.UserDtoMapper;
 import com.datashare.backend.service.UserService;
 
+@Slf4j
 @RestController
 @RequestMapping
 @RequiredArgsConstructor
@@ -32,29 +35,32 @@ public class UserController {
     @PostMapping("/user/register")
     public ResponseEntity<?> register(@Valid @RequestBody RegisterDTO registerDTO) {
         userService.register(userDtoMapper.toEntity(registerDTO));
+        log.info("Utilisateur enregistré");
+        log.debug("Information détaillé de l'utilisateur: " + registerDTO.firstName() + registerDTO.lastName() + registerDTO.login());
         return new ResponseEntity<>(HttpStatus.CREATED);
     }
 
     @PostMapping("/user/login")
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequestDTO loginRequestDTO) {
         String jwtToken = userService.login(loginRequestDTO.username(), loginRequestDTO.password());
+        log.info("User correctly logged");
+        log.debug("User logged: " + jwtToken + " " + loginRequestDTO.username());
         return ResponseEntity.ok(jwtToken);
     }
 
     @GetMapping("user/me")
     public ResponseEntity<User> getCurrentUser(
-            @AuthenticationPrincipal UserDetails userDetails) {
-
+        @AuthenticationPrincipal UserDetails userDetails) {
         User user = userService.getUserByUsername(userDetails.getUsername());
-
+        log.info("Actual user found: " + userDetails);
         return ResponseEntity.ok(user);
     }
 
     @PutMapping("user/{id}")
     public ResponseEntity<Void> updateUser(
-            @PathVariable Long id,
-            @Valid @RequestBody RegisterDTO registerDTO,
-            @AuthenticationPrincipal UserDetails userDetails) {
+        @PathVariable Long id,
+        @Valid @RequestBody RegisterDTO registerDTO,
+        @AuthenticationPrincipal UserDetails userDetails) {
 
         User currentUser = userService.getUserByUsername(userDetails.getUsername());
 
@@ -68,6 +74,7 @@ public class UserController {
                 registerDTO.lastName(),
                 registerDTO.login());
 
+        log.info("The user: " + currentUser.getId() + " have been modified");
         return ResponseEntity.noContent().build();
     }
 
@@ -82,6 +89,7 @@ public class UserController {
         }
 
         userService.deleteUser(id);
+        log.info("The user: " + userDetails.getUsername() + currentUser.getId() + " have been deleted");
 
         return ResponseEntity.noContent().build();
     }
