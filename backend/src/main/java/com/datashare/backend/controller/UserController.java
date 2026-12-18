@@ -36,7 +36,7 @@ public class UserController {
     public ResponseEntity<?> register(@Valid @RequestBody RegisterDTO registerDTO) {
         userService.register(userDtoMapper.toEntity(registerDTO));
         log.info("Utilisateur enregistré");
-        log.debug("Information détaillé de l'utilisateur: " + registerDTO.firstName() + registerDTO.lastName() + registerDTO.login());
+        log.debug("Information détaillé de l'utilisateur: " + registerDTO.firstName() + registerDTO.lastName() + registerDTO.username());
         return new ResponseEntity<>(HttpStatus.CREATED);
     }
 
@@ -72,7 +72,7 @@ public class UserController {
                 id,
                 registerDTO.firstName(),
                 registerDTO.lastName(),
-                registerDTO.login());
+                registerDTO.username());
 
         log.info("The user: " + currentUser.getId() + " have been modified");
         return ResponseEntity.noContent().build();

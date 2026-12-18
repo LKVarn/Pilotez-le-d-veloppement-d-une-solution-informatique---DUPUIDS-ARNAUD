@@ -14,7 +14,8 @@ public interface FileDtoSimplifiedMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "created_at", ignore = true)
     @Mapping(target = "updated_at", ignore = true)
-    
+    @Mapping(target = "fileToken", ignore = true)
+    @Mapping(target = "owner", ignore = true)
     File toEntity(FileDTOSimplified fileDTOSimplified);
 
 }

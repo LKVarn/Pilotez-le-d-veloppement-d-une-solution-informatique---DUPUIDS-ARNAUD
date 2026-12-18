@@ -12,7 +12,7 @@ public record RegisterDTO(
     String lastName,
 
     @NotBlank
-    String login,
+    String username,
 
     @NotBlank
     @Size(min = 8, message = "Le mot de passe doit contenir au minimum 8 caractères")
