@@ -1,0 +1,119 @@
+
+package com.datashare.backend.entities;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.security.core.GrantedAuthority;
+
+class UserTest {
+
+    private User user;
+
+    @BeforeEach
+    void setUp() {
+        user = new User();
+    }
+
+    @Test
+    void testNoArgsConstructor() {
+        assertNotNull(user);
+    }
+
+    @Test
+    void testAllArgsConstructor() {
+        LocalDateTime now = LocalDateTime.now();
+
+        User newUser = new User(
+            1L,
+            "John",
+            "Doe",
+            "johndoe",
+            "password123",
+            now,
+            now
+        );
+
+        assertEquals(1L, newUser.getId());
+        assertEquals("John", newUser.getFirstName());
+        assertEquals("Doe", newUser.getLastName());
+        assertEquals("johndoe", newUser.getUsername());
+        assertEquals("password123", newUser.getPassword());
+        assertEquals(now, newUser.getCreated_at());
+        assertEquals(now, newUser.getUpdated_at());
+    }
+
+    @Test
+    void testSettersAndGetters() {
+        LocalDateTime now = LocalDateTime.now();
+
+        user.setId(1L);
+        user.setFirstName("John");
+        user.setLastName("Doe");
+        user.setUsername("johndoe");
+        user.setPassword("password123");
+        user.setCreated_at(now);
+        user.setUpdated_at(now);
+
+        assertEquals(1L, user.getId());
+        assertEquals("John", user.getFirstName());
+        assertEquals("Doe", user.getLastName());
+        assertEquals("johndoe", user.getUsername());
+        assertEquals("password123", user.getPassword());
+        assertEquals(now, user.getCreated_at());
+        assertEquals(now, user.getUpdated_at());
+    }
+
+    @Test
+    void testGetAuthorities() {
+        Collection<? extends GrantedAuthority> authorities =
+            user.getAuthorities();
+
+        assertNotNull(authorities);
+        assertTrue(authorities.isEmpty());
+    }
+
+    @Test
+    void testUserDetailsMethods() {
+        assertEquals("johndoe", createUser().getUsername());
+        assertEquals("password123", createUser().getPassword());
+
+        assertTrue(createUser().isAccountNonExpired());
+        assertTrue(createUser().isAccountNonLocked());
+        assertTrue(createUser().isCredentialsNonExpired());
+        assertTrue(createUser().isEnabled());
+    }
+
+    @Test
+    void testEqualsAndHashCode() {
+        User user1 = createUser();
+        User user2 = createUser();
+
+        assertEquals(user1, user2);
+        assertEquals(user1.hashCode(), user2.hashCode());
+    }
+
+    @Test
+    void testToString() {
+        user.setUsername("johndoe");
+
+        assertTrue(user.toString().contains("johndoe"));
+    }
+
+    private User createUser() {
+        return new User(
+            1L,
+            "John",
+            "Doe",
+            "johndoe",
+            "password123",
+            LocalDateTime.now(),
+            LocalDateTime.now()
+        );
+    }
+}
