@@ -6,6 +6,7 @@ import com.datashare.backend.Repository.UserRepository;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -13,6 +14,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.Assert;
 
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 
 import lombok.RequiredArgsConstructor;
@@ -37,7 +39,7 @@ public class UserService {
     // Supprimer un User a partir de l'ID
     public void deleteUser(Long id) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("User not found with id: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("User not found with id: " + id));
 
         userRepository.delete(user);
     }
@@ -45,7 +47,7 @@ public class UserService {
     // Modifier les informations d'un User
     public void updateUser(Long id, String firstname, String lastname, String username) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Share not found with id: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("User not found with id: " + id));
 
         user.setFirstName(firstname);
         user.setLastName(lastname);
@@ -57,13 +59,13 @@ public class UserService {
     // Récupérer un User à partir de son identifiant
     public User getUserByID(Long id) {
         return userRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Share not found with id: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("User not found with id: " + id));
     }
 
     // Récupérer un User à partir de son username
     public User getUserByUsername(String username) {
         return userRepository.findByUsername(username)
-                .orElseThrow(() -> new IllegalArgumentException("Share not found with username: " + username));
+                .orElseThrow(() -> new EntityNotFoundException("User not found with username: " + username));
     }
     // #endregion
 
@@ -89,7 +91,7 @@ public class UserService {
                 .getName();
 
         return userRepository.findByUsername(username)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new EntityNotFoundException(
                         "User not found: " + username));
     }
 
@@ -105,7 +107,7 @@ public class UserService {
 
         Optional<User> optionalUser = userRepository.findByUsername(user.getUsername());
         if (optionalUser.isPresent()) {
-            throw new IllegalArgumentException("User with login " + user.getUsername() + " already exists");
+            throw new DataIntegrityViolationException("User with login " + user.getUsername() + " already exists");
         }
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(user);

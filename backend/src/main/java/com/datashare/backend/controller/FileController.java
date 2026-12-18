@@ -8,8 +8,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -17,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -27,6 +26,7 @@ import com.datashare.backend.mapper.FileDtoSimplifiedMapper;
 import com.datashare.backend.service.FileService;
 import com.datashare.backend.service.UserService;
 
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -40,23 +40,29 @@ public class FileController {
     private final FileService fileService;
     private final FileDtoSimplifiedMapper fileDtoSimplifiedMapper;
     private final UserService userService;
-    private final MultipartFile multipartFile;
 
     // Créer un fichier
     @PostMapping("/file")
     public ResponseEntity<String> createFile(
-            @Valid @RequestBody FileDTOSimplified fileDtoSimplified,
-            @AuthenticationPrincipal UserDetails userDetails) {
+            @Valid @RequestPart("fileDto") FileDTOSimplified fileDtoSimplified,
+            @RequestPart("file") MultipartFile multipartFile) {
 
-        // Récupération du propriétaire connecté
+        // 400 : fichier vide ou manquant
+        if (multipartFile == null || multipartFile.isEmpty()) {
+            throw new IllegalArgumentException("Le fichier est vide ou manquant");
+        }
+
         User owner = userService.getCurrentUser();
 
-        // Attribution de la durée d'expiration (7 jours par défaut)
+        // 404 : utilisateur introuvable
+        if (owner == null) {
+            throw new EntityNotFoundException("Utilisateur connecté introuvable");
+        }
+
         Integer expirationDelay = fileDtoSimplified.expirationDelay() != null
                 ? fileDtoSimplified.expirationDelay()
                 : 7;
 
-        // Conversion du DTO en entité
         File file = fileDtoSimplifiedMapper.toEntity(fileDtoSimplified);
 
         file.setOwner(owner);
@@ -64,61 +70,108 @@ public class FileController {
         file.setExpirationDelay(expirationDelay);
 
         fileService.createFile(multipartFile, file);
-        log.info("Fichier Créé");
-        return ResponseEntity.status(HttpStatus.CREATED).body(file.getFileToken());
+
+        log.info("Fichier créé avec succès");
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(file.getFileToken());
     }
 
-    // liste de tout les fichiers
+    // Liste de tous les fichiers
     @GetMapping("/file/list")
     public ResponseEntity<List<File>> getAllFiles() {
-        log.debug("Liste des fichiers retournés: " + fileService.getAllFile());
-        return ResponseEntity.ok(fileService.getAllFile());
+
+        List<File> files = fileService.getAllFile();
+
+        log.debug("{} fichier(s) récupéré(s)", files.size());
+
+        return ResponseEntity.ok(files);
     }
 
-    // liste de tout les fichiers d'un utilisateur
+    // Liste des fichiers d'un utilisateur
     @GetMapping("/file/list/{id}")
     public ResponseEntity<List<File>> getAllFilesByUserID(@PathVariable Long id) {
-        log.debug("Liste des fichiers de l'utilisateur: " + userService.getUserByID(id) + ": " + fileService.getFilesByUserId(id));
-        return ResponseEntity.ok(fileService.getFilesByUserId(id));
 
+        if (id <= 0) {
+            throw new IllegalArgumentException("Identifiant utilisateur invalide");
+        }
+
+        List<File> files = fileService.getFilesByUserId(id);
+
+        log.debug("Fichiers récupérés pour l'utilisateur {}", id);
+
+        return ResponseEntity.ok(files);
     }
 
-    // information du fichier
+    // Informations du fichier
     @GetMapping("/file/{id}")
     public ResponseEntity<File> getFileInformation(@PathVariable Long id) {
-        log.debug("Informations du fichier consulté: " + fileService.getFileById(id));
-        return ResponseEntity.ok(fileService.getFileById(id));
 
+        if (id <= 0) {
+            throw new IllegalArgumentException("Identifiant fichier invalide");
+        }
+
+        File file = fileService.getFileById(id);
+
+        log.debug("Informations du fichier {} récupérées", id);
+
+        return ResponseEntity.ok(file);
     }
 
-    // modification du fichier
-    @PutMapping("file/{id}")
-    public ResponseEntity<Void> updateFileInfo(@PathVariable Long id, @Valid @RequestBody FileDTOSimplified request) {
-        fileService.updateFile(id, request.name(), request.password(), request.expirationDelay());
-        log.info("Le fichier: " + fileService.getFileById(id) + " a été modifié");
+    // Modification du fichier
+    @PutMapping("/file/{id}")
+    public ResponseEntity<Void> updateFileInfo(
+            @PathVariable Long id,
+            @Valid @RequestBody FileDTOSimplified request) {
+
+        if (id <= 0) {
+            throw new IllegalArgumentException("Identifiant fichier invalide");
+        }
+
+        fileService.updateFile(
+                id,
+                request.name(),
+                request.password(),
+                request.expirationDelay()
+        );
+
+        log.info("Fichier {} modifié avec succès", id);
+
         return ResponseEntity.noContent().build();
     }
 
-    // suppression du fichier
-    @DeleteMapping("file/{id}")
+    // Suppression du fichier
+    @DeleteMapping("/file/{id}")
     public ResponseEntity<Void> deleteFile(@PathVariable Long id) {
+
+        if (id <= 0) {
+            throw new IllegalArgumentException("Identifiant fichier invalide");
+        }
+
         fileService.deleteFile(id);
-        log.info("Le fichier: " + fileService.getFileById(id) + " a été supprimé");
+
+        log.info("Fichier {} supprimé avec succès", id);
+
         return ResponseEntity.noContent().build();
     }
 
     // Téléchargement du fichier
     @GetMapping("/file/download/{id}")
-    public ResponseEntity<byte[]> downloadFile(@PathVariable Long id) throws IOException {
+    public ResponseEntity<byte[]> downloadFile(@PathVariable Long id)
+            throws IOException {
+
+        if (id <= 0) {
+            throw new IllegalArgumentException("Identifiant fichier invalide");
+        }
 
         byte[] fileContent = fileService.downloadFile(id);
 
-        log.info("Le fichier: " + fileService.getFileById(id) + " a été téléchargé");
+        log.info("Fichier {} téléchargé avec succès", id);
+
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION,
                         "attachment; filename=\"file_" + id + "\"")
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .body(fileContent);
     }
-
 }
