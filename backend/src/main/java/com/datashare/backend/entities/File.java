@@ -10,6 +10,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -30,7 +32,7 @@ public class File  {
     @Column(name = "name", length = 100,nullable = false)
     private String name;
     @ManyToOne
-    @Column(name = "owner", nullable = false)
+    @JoinColumn(name = "owner", nullable = false)
     private User owner;
     @Column(name = "file_token", nullable = false, unique = true)
     private String fileToken;

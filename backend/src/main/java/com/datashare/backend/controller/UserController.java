@@ -33,7 +33,6 @@ public class UserController {
     private final UserService userService;
     private final UserDtoMapper userDtoMapper;
 
-    // UserAlreadyExistsException (409) est levée dans userService.register
     @PostMapping("/user/register")
     public ResponseEntity<?> register(@Valid @RequestBody RegisterDTO registerDTO) {
         userService.register(userDtoMapper.toEntity(registerDTO));
@@ -41,8 +40,7 @@ public class UserController {
         log.debug("Information détaillé de l'utilisateur: " + registerDTO.firstName() + registerDTO.lastName() + registerDTO.username());
         return new ResponseEntity<>(HttpStatus.CREATED);
     }
-
-    // InvalidCredentialsException (401) est levée dans userService.login
+    
     @PostMapping("/user/login")
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequestDTO loginRequestDTO) {
         String jwtToken = userService.login(loginRequestDTO.username(), loginRequestDTO.password());
@@ -51,7 +49,6 @@ public class UserController {
         return ResponseEntity.ok(jwtToken);
     }
 
-    // UserNotFoundException (404) est levée dans userService.getUserByUsername
     @GetMapping("user/me")
     public ResponseEntity<User> getCurrentUser(
         @AuthenticationPrincipal UserDetails userDetails) {
@@ -60,8 +57,6 @@ public class UserController {
         return ResponseEntity.ok(user);
     }
 
-    // UserNotFoundException (404) : userService.getUserByUsername / updateUser
-    // UserAlreadyExistsException (409) : userService.updateUser si le login est déjà pris
     @PutMapping("user/{id}")
     public ResponseEntity<Void> updateUser(
         @PathVariable Long id,
@@ -84,7 +79,6 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
-    // UserNotFoundException (404) : userService.getUserByUsername / deleteUser
     @DeleteMapping("user/{id}")
     public ResponseEntity<Void> deleteUser(
             @PathVariable Long id,

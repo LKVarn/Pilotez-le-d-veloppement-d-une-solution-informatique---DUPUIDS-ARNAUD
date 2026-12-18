@@ -27,7 +27,7 @@ public class JwtService {
         JwtClaimsSet claims = JwtClaimsSet.builder()
         		.issuer("self")
         		.issuedAt(now)
-        		.expiresAt(now.plus(1, ChronoUnit.MINUTES))
+        		.expiresAt(now.plus(1, ChronoUnit.DAYS))
         		.subject(userDetails.getUsername())
         		.build();
         
