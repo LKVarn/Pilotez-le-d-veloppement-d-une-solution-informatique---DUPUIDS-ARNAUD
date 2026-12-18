@@ -43,11 +43,8 @@ public class FileService {
     public File createFile(MultipartFile multipartFile, File file) {
         validateFile(multipartFile);
 
-        // >>> MODIF 1 : on garde l'objet File reçu (propriétaire, token, délai
-        // >>> d'expiration) au lieu de le remplacer par un new File()
         file.setName(multipartFile.getOriginalFilename());
 
-        // >>> MODIF 2 : préparation de l'emplacement du fichier sur le disque
         Path uploadDirectory = ressource.getUploadDirectory();
         Path targetPath = uploadDirectory.resolve(file.getName()).normalize();
 
@@ -59,9 +56,7 @@ public class FileService {
         }
 
         File savedFile = fileRepository.save(file);
-
-        // >>> MODIF 2 : écriture du contenu sur le disque
-        // (si l'écriture échoue, la transaction est annulée et rien n'est enregistré en base)
+        
         try (InputStream inputStream = multipartFile.getInputStream()) {
             Files.createDirectories(uploadDirectory);
             Files.copy(inputStream, targetPath);

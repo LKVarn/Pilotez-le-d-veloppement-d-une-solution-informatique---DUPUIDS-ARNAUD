@@ -42,7 +42,7 @@ public class FileController {
     private final UserService userService;
 
     // Créer un fichier
-    @PostMapping("/file")
+    @PostMapping("/files")
     public ResponseEntity<String> createFile(
             @Valid @RequestPart("fileDto") FileDTOSimplified fileDtoSimplified,
             @RequestPart("file") MultipartFile multipartFile) {
@@ -78,7 +78,7 @@ public class FileController {
     }
 
     // Liste de tous les fichiers
-    @GetMapping("/file/list")
+    @GetMapping("/files/list")
     public ResponseEntity<List<File>> getAllFiles() {
 
         List<File> files = fileService.getAllFile();
@@ -89,7 +89,7 @@ public class FileController {
     }
 
     // Liste des fichiers d'un utilisateur
-    @GetMapping("/file/list/{id}")
+    @GetMapping("/files/list/{id}")
     public ResponseEntity<List<File>> getAllFilesByUserID(@PathVariable Long id) {
 
         if (id <= 0) {
@@ -104,7 +104,7 @@ public class FileController {
     }
 
     // Informations du fichier
-    @GetMapping("/file/{id}")
+    @GetMapping("/files/{id}")
     public ResponseEntity<File> getFileInformation(@PathVariable Long id) {
 
         if (id <= 0) {
@@ -119,7 +119,7 @@ public class FileController {
     }
 
     // Modification du fichier
-    @PutMapping("/file/{id}")
+    @PutMapping("/files/{id}")
     public ResponseEntity<Void> updateFileInfo(
             @PathVariable Long id,
             @Valid @RequestBody FileDTOSimplified request) {
@@ -141,7 +141,7 @@ public class FileController {
     }
 
     // Suppression du fichier
-    @DeleteMapping("/file/{id}")
+    @DeleteMapping("/files/{id}")
     public ResponseEntity<Void> deleteFile(@PathVariable Long id) {
 
         if (id <= 0) {
@@ -156,7 +156,7 @@ public class FileController {
     }
 
     // Téléchargement du fichier
-    @GetMapping("/file/download/{id}")
+    @GetMapping("/files/download/{id}")
     public ResponseEntity<byte[]> downloadFile(@PathVariable Long id)
             throws IOException {
 

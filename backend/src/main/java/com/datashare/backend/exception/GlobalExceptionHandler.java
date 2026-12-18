@@ -9,6 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -228,6 +229,21 @@ public class GlobalExceptionHandler {
         return buildResponse(
                 HttpStatus.BAD_REQUEST,
                 "Partie manquante : " + ex.getRequestPartName(),
+                request
+        );
+    }
+    
+ // Erreur 403 : accès refusé
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAccessDenied(
+            AccessDeniedException ex,
+            HttpServletRequest request
+    ) {
+        log.warn("Accès refusé sur {} : {}", request.getRequestURI(), ex.getMessage());
+
+        return buildResponse(
+                HttpStatus.FORBIDDEN,
+                ex.getMessage(),
                 request
         );
     }
