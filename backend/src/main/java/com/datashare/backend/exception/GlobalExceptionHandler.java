@@ -32,8 +32,6 @@ import java.util.stream.Collectors;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    // Format commun des réponses d'erreur
-    // fieldErrors n'est présent dans le JSON que pour les erreurs de validation
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record ErrorResponse(
             Instant timestamp,
