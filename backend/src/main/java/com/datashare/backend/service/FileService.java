@@ -9,10 +9,14 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
@@ -31,6 +35,8 @@ public class FileService {
 
     private final FileRepository fileRepository;
     private final Ressource ressource;
+    
+    private final PasswordEncoder passwordEncoder;
 
     // contrainte d'upload
     private static final long MAX_FILE_SIZE = 1024L * 1024 * 1024; // 1 Go
@@ -44,6 +50,7 @@ public class FileService {
         validateFile(multipartFile);
 
         file.setName(multipartFile.getOriginalFilename());
+        file.setPassword(encodePassword(file.getPassword()));
 
         Path uploadDirectory = ressource.getUploadDirectory();
         Path targetPath = uploadDirectory.resolve(file.getName()).normalize();
@@ -67,12 +74,25 @@ public class FileService {
         return savedFile;
     }
 
-    // Supprimer un fichier à partir de son identifiant
+ // Supprimer un fichier à partir de son identifiant
     public void deleteFile(Long id) {
         File file = fileRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("File not found with id: " + id));
 
+        Path uploadDirectory = ressource.getUploadDirectory();
+        Path filePath = uploadDirectory.resolve(file.getName()).normalize();
+
+        if (!filePath.startsWith(uploadDirectory)) {
+            throw new IllegalArgumentException("Invalid file path");
+        }
+
         fileRepository.delete(file);
+
+        try {
+            Files.deleteIfExists(filePath);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Impossible de supprimer le fichier", e);
+        }
     }
 
     // Récupérer la liste de tous les fichiers
@@ -93,38 +113,54 @@ public class FileService {
                 .orElseThrow(() -> new EntityNotFoundException("File not found with id: " + id));
 
         file.setName(name);
-        file.setPassword(password);
+        file.setPassword(encodePassword(password));
         file.setExpirationDelay(expiration_delay);
 
         fileRepository.save(file);
     }
 
-    // Télécharger le contenu physique d'un fichier à partir de son identifiant
-    public byte[] downloadFile(Long id) throws IOException {
+ // Télécharger le contenu physique d'un fichier à partir de son identifiant
+    public byte[] downloadFile(Long id, String password) throws IOException {
 
-        // Récupérer les informations du fichier
         File file = fileRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
                         "File not found with id: " + id));
 
-        // Récupérer le dossier de stockage
-        Path uploadDirectory = ressource.getUploadDirectory();
+        // Vérifier le mot de passe
+        checkPassword(file, password);
 
-        // Construire le chemin complet du fichier
+        // Récupérer le dossier uploads
+        Path uploadDirectory = ressource.getUploadDirectory()
+                .toAbsolutePath().normalize();
+
+        // Construire le chemin du fichier
         Path filePath = uploadDirectory.resolve(file.getName()).normalize();
 
-        // Vérifier que le fichier se trouve bien dans le dossier autorisé
         if (!filePath.startsWith(uploadDirectory)) {
             throw new IllegalArgumentException("Invalid file path");
         }
 
-        // Vérifier que le fichier existe
         if (!Files.exists(filePath)) {
             throw new EntityNotFoundException("Physical file not found");
         }
 
-        // Retourner le contenu du fichier
+        // Lire le fichier depuis uploads
         return Files.readAllBytes(filePath);
+    }
+
+    // Vérifie le mot de passe uniquement si le fichier est protégé
+    private void checkPassword(File file, String password) {
+        String storedHash = file.getPassword();
+
+        if (storedHash == null || storedHash.isBlank()) {
+            return; // pas de mot de passe : accès libre
+        }
+        if (password == null || password.isBlank()) {
+            throw new AccessDeniedException("Ce fichier est protégé par un mot de passe");
+        }
+        if (!passwordEncoder.matches(password, storedHash)) {
+            throw new AccessDeniedException("Mot de passe incorrect");
+        }
     }
 
     // Récupérer tous les fichiers appartenant à un utilisateur
@@ -156,6 +192,14 @@ public class FileService {
             throw new IllegalArgumentException(
                     "Ce type de fichier n'est pas autorisé");
         }
+    }
+    
+ // Hache le mot de passe s'il est renseigné, sinon le fichier n'est pas protégé (null)
+    private String encodePassword(String rawPassword) {
+        if (rawPassword == null || rawPassword.isBlank()) {
+            return null;
+        }
+        return passwordEncoder.encode(rawPassword);
     }
 
 }

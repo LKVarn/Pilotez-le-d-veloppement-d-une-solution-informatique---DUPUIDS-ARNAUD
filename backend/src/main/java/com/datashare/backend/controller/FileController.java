@@ -1,9 +1,11 @@
 package com.datashare.backend.controller;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
@@ -88,7 +91,7 @@ public class FileController {
         return ResponseEntity.ok(files);
     }
 
-    // Liste des fichiers d'un utilisateur
+ // Liste des fichiers d'un utilisateur
     @GetMapping("/files/list/{id}")
     public ResponseEntity<List<File>> getAllFilesByUserID(@PathVariable Long id) {
 
@@ -96,9 +99,9 @@ public class FileController {
             throw new IllegalArgumentException("Identifiant utilisateur invalide");
         }
 
-        List<File> files = fileService.getFilesByUserId(id);
+        userService.getUserByID(id);
 
-        log.debug("Fichiers récupérés pour l'utilisateur {}", id);
+        List<File> files = fileService.getFilesByUserId(id);
 
         return ResponseEntity.ok(files);
     }
@@ -155,23 +158,27 @@ public class FileController {
         return ResponseEntity.noContent().build();
     }
 
-    // Téléchargement du fichier
-    @GetMapping("/files/download/{id}")
-    public ResponseEntity<byte[]> downloadFile(@PathVariable Long id)
+ // Téléchargement du fichier
+    @GetMapping("/download/{id}")
+    public ResponseEntity<byte[]> downloadFile(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-File-Password", required = false) String password)
             throws IOException {
 
-        if (id <= 0) {
-            throw new IllegalArgumentException("Identifiant fichier invalide");
-        }
+        File file = fileService.getFileById(id);
 
-        byte[] fileContent = fileService.downloadFile(id);
-
-        log.info("Fichier {} téléchargé avec succès", id);
+        byte[] fileContent = fileService.downloadFile(id, password);
 
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION,
-                        "attachment; filename=\"file_" + id + "\"")
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment()
+                                .filename(file.getName(), StandardCharsets.UTF_8)
+                                .build()
+                                .toString()
+                )
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .contentLength(fileContent.length)
                 .body(fileContent);
     }
 }
