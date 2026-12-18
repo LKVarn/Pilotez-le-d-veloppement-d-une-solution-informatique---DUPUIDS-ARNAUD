@@ -11,7 +11,6 @@ public record FileDTOSimplified(
     @NotBlank
     String name,
 
-    @NotBlank
     @Size(min = 6, message = "Le mot de passe doit contenir au minimum 6 caractères")
     String password,
 

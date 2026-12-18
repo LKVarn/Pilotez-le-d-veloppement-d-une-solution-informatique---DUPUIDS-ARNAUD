@@ -4,9 +4,12 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -41,7 +44,7 @@ public class UserController {
         return new ResponseEntity<>(HttpStatus.CREATED);
     }
     
-    @PostMapping("/user/login")
+    @PostMapping("/users/login")
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequestDTO loginRequestDTO) {
         String jwtToken = userService.login(loginRequestDTO.username(), loginRequestDTO.password());
         log.info("User correctly logged");
@@ -49,24 +52,23 @@ public class UserController {
         return ResponseEntity.ok(jwtToken);
     }
 
-    @GetMapping("user/me")
-    public ResponseEntity<User> getCurrentUser(
-        @AuthenticationPrincipal UserDetails userDetails) {
-        User user = userService.getUserByUsername(userDetails.getUsername());
-        log.info("Actual user found: " + userDetails);
+    @GetMapping("users/me")
+    public ResponseEntity<User> getCurrentUser(Authentication authentication) {
+        User user = userService.getUserByUsername(authentication.getName());
+        log.info("Actual user found: " + authentication.getName());
         return ResponseEntity.ok(user);
     }
 
-    @PutMapping("user/{id}")
-    public ResponseEntity<Void> updateUser(
-        @PathVariable Long id,
-        @Valid @RequestBody RegisterDTO registerDTO,
-        @AuthenticationPrincipal UserDetails userDetails) {
+    @PutMapping("users/{id}")
+    public ResponseEntity<String> updateUser(
+            @PathVariable Long id,
+            @Valid @RequestBody RegisterDTO registerDTO,
+            Authentication authentication) {
 
-        User currentUser = userService.getUserByUsername(userDetails.getUsername());
+        User currentUser = userService.getUserByUsername(authentication.getName());
 
         if (!currentUser.getId().equals(id)) {
-        	throw new AccessDeniedException("Vous ne pouvez modifier que votre propre compte");
+            throw new AccessDeniedException("Vous ne pouvez modifier que votre propre compte");
         }
 
         userService.updateUser(
@@ -75,22 +77,34 @@ public class UserController {
                 registerDTO.lastName(),
                 registerDTO.username());
 
+        String jwtToken = userService.login(registerDTO.username(), registerDTO.password());
         log.info("The user: " + currentUser.getId() + " have been modified");
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(jwtToken);
+    }
+    
+ // Liste de tous les utilisateurs
+    @GetMapping("users/list")
+    public ResponseEntity<List<User>> getAllUsers() {
+
+        List<User> users = userService.getAllUsers();
+
+        log.debug("{} utilisateur(s) récupéré(s)", users.size());
+
+        return ResponseEntity.ok(users);
     }
 
-    @DeleteMapping("user/{id}")
+    @DeleteMapping("users/{id}")
     public ResponseEntity<Void> deleteUser(
             @PathVariable Long id,
-            @AuthenticationPrincipal UserDetails userDetails) {
-        User currentUser = userService.getUserByUsername(userDetails.getUsername());
+            Authentication authentication) {
+        User currentUser = userService.getUserByUsername(authentication.getName());
 
         if (!currentUser.getId().equals(id)) {
             throw new AccessDeniedException("Vous ne pouvez supprimer que votre propre compte");
         }
 
         userService.deleteUser(id);
-        log.info("The user: " + userDetails.getUsername() + currentUser.getId() + " have been deleted");
+        log.info("The user: " + authentication.getName() + currentUser.getId() + " have been deleted");
 
         return ResponseEntity.noContent().build();
     }
