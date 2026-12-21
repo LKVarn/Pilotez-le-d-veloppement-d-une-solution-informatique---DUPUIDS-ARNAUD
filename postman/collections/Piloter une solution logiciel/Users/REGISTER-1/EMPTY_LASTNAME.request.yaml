@@ -1,0 +1,24 @@
+$kind: http-request
+description: ""
+url: http://localhost:8080/users/register
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"firstName\": \"firstname\",\r
+
+    \    \"lastName\": \"\",\r
+
+    \    \"email\": \"username@mail.com\",\r
+
+    \    \"password\": \"password\"\r
+
+    }"
+settings:
+  protocolVersion: auto
+  strictSSL: false
+  followRedirects: true
+  disableCookies: false
+  maxResponseSize: 52428800
+order: 3000

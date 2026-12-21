@@ -1,0 +1,8 @@
+$kind: http-request
+url: localhost:8080/users/1
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: ""
+order: 4000

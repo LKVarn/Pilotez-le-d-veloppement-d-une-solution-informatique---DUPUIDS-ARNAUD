@@ -1,0 +1,25 @@
+$kind: http-request
+name: INVALID_EMAIL
+description: ""
+url: http://localhost:8080/users/register
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"firstName\": \"firstname\",\r
+
+    \    \"lastName\": \"lastname\",\r
+
+    \    \"email\": \"invalidEmail\",\r
+
+    \    \"password\": \"password\"\r
+
+    }"
+settings:
+  protocolVersion: auto
+  strictSSL: false
+  followRedirects: true
+  disableCookies: false
+  maxResponseSize: 52428800
+order: 4159

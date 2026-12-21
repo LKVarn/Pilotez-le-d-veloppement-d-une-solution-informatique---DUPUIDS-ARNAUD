@@ -1,0 +1,14 @@
+# Use this workspace to collaborate
+workspace:
+  id: 973567a5-ee59-40db-8c82-439c10a63564
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+cloudResources:
+  globals:
+    ../postman/globals/workspace.globals.yaml: 36fb2c69-de89-405f-80c6-19047b797065
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

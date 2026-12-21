@@ -1,0 +1,8 @@
+$kind: http-request
+url: localhost:8080/users/list
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0ir4}}"
+order: 2000

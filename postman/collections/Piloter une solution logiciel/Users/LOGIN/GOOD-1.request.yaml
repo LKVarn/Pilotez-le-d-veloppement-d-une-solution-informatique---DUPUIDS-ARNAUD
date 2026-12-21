@@ -1,0 +1,14 @@
+$kind: http-request
+name: GOOD
+url: localhost:8080/users/login
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"email\": \"username@mail.com\",\r
+
+    \    \"password\": \"password\"\r
+
+    }"
+order: 7893

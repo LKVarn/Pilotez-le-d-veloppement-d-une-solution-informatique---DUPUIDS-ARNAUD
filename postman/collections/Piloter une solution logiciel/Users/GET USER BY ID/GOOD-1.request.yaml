@@ -1,0 +1,9 @@
+$kind: http-request
+name: GOOD
+url: localhost:8080/users/1
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0ho3}}"
+order: 3139

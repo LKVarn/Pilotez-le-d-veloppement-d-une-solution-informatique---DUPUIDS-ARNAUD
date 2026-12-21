@@ -1,0 +1,8 @@
+$kind: http-request
+url: localhost:8080/users/me
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_11ge}}"
+order: 2596

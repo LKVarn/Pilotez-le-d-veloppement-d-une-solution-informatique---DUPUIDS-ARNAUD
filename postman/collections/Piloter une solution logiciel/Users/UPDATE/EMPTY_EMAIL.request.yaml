@@ -1,0 +1,21 @@
+$kind: http-request
+url: localhost:8080/users/1
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \    \"firstName\": \"new_firstname\",\r
+
+    \    \"lastName\": \"new_lastname\",\r
+
+    \    \"email\": \"\",\r
+
+    \    \"password\": \"password\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0dw3}}"
+order: 7000
