@@ -45,13 +45,14 @@ public class UserService {
     }
 
     // Modifier les informations d'un User
-    public void updateUser(Long id, String firstname, String lastname, String username) {
+    public void updateUser(Long id, String firstname, String lastname, String username, String email) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("User not found with id: " + id));
 
         user.setFirstName(firstname);
         user.setLastName(lastname);
         user.setUsername(username);
+        user.setEmail(email);
 
         userRepository.save(user);
     }

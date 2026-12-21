@@ -37,6 +37,8 @@ public class User implements UserDetails {
     private String lastName;
     
     //Online Identity
+    @Column(name = "email", nullable=false, unique = true)
+    private String email;
     @Column(name = "username", nullable = false, unique = true)
     private String username;
     @Column (name = "password", nullable = false)
