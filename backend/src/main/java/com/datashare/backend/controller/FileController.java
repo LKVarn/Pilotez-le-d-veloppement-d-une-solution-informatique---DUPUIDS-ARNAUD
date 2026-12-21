@@ -1,14 +1,10 @@
 package com.datashare.backend.controller;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
-import org.springframework.http.ContentDisposition;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,12 +12,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.datashare.backend.dto.FileDTO;
 import com.datashare.backend.dto.FileDTOSimplified;
 import com.datashare.backend.entities.File;
 import com.datashare.backend.entities.User;
@@ -62,9 +58,10 @@ public class FileController {
             throw new EntityNotFoundException("Utilisateur connecté introuvable");
         }
 
-        Integer expirationDelay = fileDtoSimplified.expirationDelay() != null
-                ? fileDtoSimplified.expirationDelay()
-                : 7;
+        Integer expirationDelay = Objects.requireNonNullElse(
+                fileDtoSimplified.expirationDelay(),
+                7
+        );
 
         File file = fileDtoSimplifiedMapper.toEntity(fileDtoSimplified);
 
@@ -82,9 +79,9 @@ public class FileController {
 
     // Liste de tous les fichiers
     @GetMapping("/files/list")
-    public ResponseEntity<List<File>> getAllFiles() {
+    public ResponseEntity<List<FileDTO>> getAllFiles() {
 
-        List<File> files = fileService.getAllFile();
+        List<FileDTO> files = fileService.getAllFile();
 
         log.debug("{} fichier(s) récupéré(s)", files.size());
 
@@ -93,7 +90,7 @@ public class FileController {
 
  // Liste des fichiers d'un utilisateur
     @GetMapping("/files/list/{id}")
-    public ResponseEntity<List<File>> getAllFilesByUserID(@PathVariable Long id) {
+    public ResponseEntity<List<FileDTO>> getAllFilesByUserID(@PathVariable Long id) {
 
         if (id <= 0) {
             throw new IllegalArgumentException("Identifiant utilisateur invalide");
@@ -101,20 +98,20 @@ public class FileController {
 
         userService.getUserByID(id);
 
-        List<File> files = fileService.getFilesByUserId(id);
+        List<FileDTO> files = fileService.getFilesByUserId(id);
 
         return ResponseEntity.ok(files);
     }
 
     // Informations du fichier
     @GetMapping("/files/{id}")
-    public ResponseEntity<File> getFileInformation(@PathVariable Long id) {
+    public ResponseEntity<FileDTO> getFileInformation(@PathVariable Long id) {
 
         if (id <= 0) {
             throw new IllegalArgumentException("Identifiant fichier invalide");
         }
 
-        File file = fileService.getFileById(id);
+        FileDTO file = fileService.getFileById(id);
 
         log.debug("Informations du fichier {} récupérées", id);
 
@@ -158,6 +155,7 @@ public class FileController {
         return ResponseEntity.noContent().build();
     }
 
+    /*
  // Téléchargement du fichier
     @GetMapping("/download/{id}")
     public ResponseEntity<byte[]> downloadFile(
@@ -180,5 +178,5 @@ public class FileController {
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .contentLength(fileContent.length)
                 .body(fileContent);
-    }
+    } */
 }

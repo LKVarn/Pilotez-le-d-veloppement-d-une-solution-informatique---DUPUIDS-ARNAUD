@@ -95,15 +95,21 @@ public class FileService {
     }
 
     // Récupérer la liste de tous les fichiers
-    public List<File> getAllFile() {
+    public List<FileDTO> getAllFile() {
         log.info("Find All Files");
-        return fileRepository.findAll();
+
+        return fileRepository.findAll()
+                .stream()
+                .map(this::calculateExpiDate)
+                .toList();
     }
 
     // Récupérer un fichier à partir de son identifiant
-    public File getFileById(Long id) {
-        return fileRepository.findById(id)
+    public FileDTO getFileById(Long id) {
+        File file = fileRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("File not found with id: " + id));
+
+        return calculateExpiDate(file);
     }
 
     // Modifier les informations d'un fichier
@@ -163,8 +169,11 @@ public class FileService {
     }
 
     // Récupérer tous les fichiers appartenant à un utilisateur
-    public List<File> getFilesByUserId(Long userId) {
-        return fileRepository.findByOwnerId(userId);
+    public List<FileDTO> getFilesByUserId(Long userId) {
+        return fileRepository.findByOwnerId(userId)
+                .stream()
+                .map(this::calculateExpiDate)
+                .toList();
     }
 
     private void validateFile(MultipartFile file) {
@@ -201,15 +210,21 @@ public class FileService {
         return passwordEncoder.encode(rawPassword);
     }
 
-    //calculer date expi
+// Calculer la date d'expiration
     public FileDTO calculateExpiDate(File file) {
 
-    LocalDateTime expirationDate = file.getCreated_at()
-        .plusDays(file.getExpirationDelay());
+        boolean expired = false;
 
-    boolean expired = LocalDateTime.now().isAfter(expirationDate);
+        if (file.getCreated_at() != null
+                && file.getExpirationDelay() != null) {
 
-        return new FileDTO(
+            LocalDateTime expirationDate = file.getCreated_at()
+                .plusDays(file.getExpirationDelay());
+
+            expired = !LocalDateTime.now().isBefore(expirationDate);
+        }
+
+    return new FileDTO(
             file.getId(),
             file.getName(),
             file.getOwner(),
