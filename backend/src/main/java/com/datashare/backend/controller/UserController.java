@@ -46,9 +46,9 @@ public class UserController {
     
     @PostMapping("/users/login")
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequestDTO loginRequestDTO) {
-        String jwtToken = userService.login(loginRequestDTO.username(), loginRequestDTO.password());
+        String jwtToken = userService.login(loginRequestDTO.email(), loginRequestDTO.password());
         log.info("User correctly logged");
-        log.debug("User logged: " + jwtToken + " " + loginRequestDTO.username());
+        log.debug("User logged: " + jwtToken + " " + loginRequestDTO.email());
         return ResponseEntity.ok(jwtToken);
     }
 
@@ -75,7 +75,7 @@ public class UserController {
                 id,
                 registerDTO.firstName(),
                 registerDTO.lastName(),
-                registerDTO.username());
+                registerDTO.email());
 
         String jwtToken = userService.login(registerDTO.username(), registerDTO.password());
         log.info("The user: " + currentUser.getId() + " have been modified");

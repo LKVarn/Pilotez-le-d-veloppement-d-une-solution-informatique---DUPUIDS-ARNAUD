@@ -51,7 +51,6 @@ public class UserService {
 
         user.setFirstName(firstname);
         user.setLastName(lastname);
-        user.setUsername(username);
         user.setEmail(email);
 
         userRepository.save(user);
