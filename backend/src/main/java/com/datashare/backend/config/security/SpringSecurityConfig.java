@@ -28,7 +28,6 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 
 @Configuration
 @EnableWebSecurity
@@ -36,8 +35,6 @@ public class SpringSecurityConfig {
 	
 	private static final String JWT_SECRET = "JWT SECRET GARANTISSANT LE BON FONCTIONNEMENT DU LOGIN";
 	
-
-    private CustomUserDetailService customUserDetailService;
 
     @Bean
     AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception {

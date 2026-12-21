@@ -22,5 +22,5 @@ public record FileDTO(
     @Positive
     Integer expirationDelay,
 
-    Set<@NotBlank @Size(max = 50, message = "Un tag ne peut pas dépasser 50 caractères") String> tags
+    Set<@NotBlank @Size(max = 15, message = "Un tag ne peut pas dépasser 50 caractères") String> tags
 ) {}
