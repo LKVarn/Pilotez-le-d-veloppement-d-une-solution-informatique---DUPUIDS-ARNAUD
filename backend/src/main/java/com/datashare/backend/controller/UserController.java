@@ -56,6 +56,12 @@ public class UserController {
         log.info("Actual user found: " + authentication.getName());
         return ResponseEntity.ok(user);
     }
+    
+    @GetMapping("users/{id}")
+    public ResponseEntity<RegisterDTO> getUserById(@PathVariable Long id) {
+        User user = userService.getUserByID(id);
+        return ResponseEntity.ok(userDtoMapper.toDTO(user));
+    }
 
     @PutMapping("users/{id}")
     public ResponseEntity<String> updateUser(
@@ -63,7 +69,7 @@ public class UserController {
             @Valid @RequestBody RegisterDTO registerDTO,
             Authentication authentication) {
 
-        User currentUser = userService.getUserByEmail(authentication.getName());
+        User currentUser = userService.getUserByID(id);
 
         if (!currentUser.getId().equals(id)) {
             throw new AccessDeniedException("Vous ne pouvez modifier que votre propre compte");
@@ -95,7 +101,7 @@ public class UserController {
     public ResponseEntity<Void> deleteUser(
             @PathVariable Long id,
             Authentication authentication) {
-        User currentUser = userService.getUserByEmail(authentication.getName());
+        User currentUser = userService.getUserByID(id);
 
         if (!currentUser.getId().equals(id)) {
             throw new AccessDeniedException("Vous ne pouvez supprimer que votre propre compte");
