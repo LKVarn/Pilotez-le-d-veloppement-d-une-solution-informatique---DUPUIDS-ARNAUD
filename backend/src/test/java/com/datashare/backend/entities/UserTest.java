@@ -41,6 +41,7 @@ class UserTest {
         assertEquals(1L, newUser.getId());
         assertEquals("John", newUser.getFirstName());
         assertEquals("Doe", newUser.getLastName());
+        assertEquals("johndoe@mail.com", newUser.getEmail());
         assertEquals("johndoe@mail.com", newUser.getUsername());
         assertEquals("password123", newUser.getPassword());
         assertEquals(now, newUser.getCreated_at());
@@ -62,6 +63,7 @@ class UserTest {
         assertEquals(1L, user.getId());
         assertEquals("John", user.getFirstName());
         assertEquals("Doe", user.getLastName());
+        assertEquals("johndoe@mail.com", user.getEmail());
         assertEquals("johndoe@mail.com", user.getUsername());
         assertEquals("password123", user.getPassword());
         assertEquals(now, user.getCreated_at());
@@ -79,13 +81,15 @@ class UserTest {
 
     @Test
     void testUserDetailsMethods() {
-        assertEquals("johndoe", createUser().getUsername());
-        assertEquals("password123", createUser().getPassword());
+        User testUser = createUser();
 
-        assertTrue(createUser().isAccountNonExpired());
-        assertTrue(createUser().isAccountNonLocked());
-        assertTrue(createUser().isCredentialsNonExpired());
-        assertTrue(createUser().isEnabled());
+        assertEquals("johndoe@mail.com", testUser.getUsername());
+        assertEquals("password123", testUser.getPassword());
+
+        assertTrue(testUser.isAccountNonExpired());
+        assertTrue(testUser.isAccountNonLocked());
+        assertTrue(testUser.isCredentialsNonExpired());
+        assertTrue(testUser.isEnabled());
     }
 
     @Test
@@ -101,18 +105,20 @@ class UserTest {
     void testToString() {
         user.setEmail("johndoe@mail.com");
 
-        assertTrue(user.toString().contains("johndoe"));
+        assertTrue(user.toString().contains("johndoe@mail.com"));
     }
 
     private User createUser() {
+        LocalDateTime now = LocalDateTime.now();
+
         return new User(
             1L,
             "John",
             "Doe",
             "johndoe@mail.com",
             "password123",
-            LocalDateTime.now(),
-            LocalDateTime.now()
+            now,
+            now
         );
     }
 }

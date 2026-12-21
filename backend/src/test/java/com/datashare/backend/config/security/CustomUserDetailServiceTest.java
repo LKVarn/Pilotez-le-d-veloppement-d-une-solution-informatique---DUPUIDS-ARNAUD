@@ -1,8 +1,13 @@
 
 package com.datashare.backend.config.security;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
 
 import java.util.Optional;
 
@@ -21,6 +26,9 @@ import com.datashare.backend.entities.User;
 @ExtendWith(MockitoExtension.class)
 class CustomUserDetailServiceTest {
 
+    private static final String EMAIL = "johndoe@mail.com";
+    private static final String PASSWORD = "password123";
+
     @Mock
     private UserRepository userRepository;
 
@@ -36,65 +44,67 @@ class CustomUserDetailServiceTest {
         user.setId(1L);
         user.setFirstName("John");
         user.setLastName("Doe");
-        user.setEmail("johndoe@mail.com");
-        user.setPassword("password123");
+        user.setEmail(EMAIL);
+        user.setPassword(PASSWORD);
     }
 
     @Test
     void testLoadUserByUsernameSuccess() {
 
         // Arrange
-        when(userRepository.findByEmail("johndoe@mail.com"))
+        when(userRepository.findByEmail(EMAIL))
             .thenReturn(Optional.of(user));
 
         // Act
         UserDetails result =
-            customUserDetailService.loadUserByUsername("johndoe");
+            customUserDetailService.loadUserByUsername(EMAIL);
 
         // Assert
         assertNotNull(result);
-        assertEquals("johndoe", result.getUsername());
-        assertEquals("password123", result.getPassword());
+        assertEquals(EMAIL, result.getUsername());
+        assertEquals(PASSWORD, result.getPassword());
 
         verify(userRepository, times(1))
-            .findByEmail("johndoe@mail.com");
+            .findByEmail(EMAIL);
     }
 
     @Test
     void testLoadUserByUsernameNotFound() {
 
         // Arrange
-        when(userRepository.findByEmail("unknown"))
+        String unknownEmail = "unknown@mail.com";
+
+        when(userRepository.findByEmail(unknownEmail))
             .thenReturn(Optional.empty());
 
         // Act & Assert
         UsernameNotFoundException exception = assertThrows(
             UsernameNotFoundException.class,
-            () -> customUserDetailService.loadUserByUsername("unknown")
+            () -> customUserDetailService.loadUserByUsername(unknownEmail)
         );
 
         assertEquals(
-            "User Not Found with username: unknown",
+            "User Not Found with username: " + unknownEmail,
             exception.getMessage()
         );
 
         verify(userRepository, times(1))
-            .findByEmail("unknown");
+            .findByEmail(unknownEmail);
     }
 
     @Test
     void testLoadUserByUsernameRepositoryCalledOnce() {
 
         // Arrange
-        when(userRepository.findByEmail("johndoe@mail.com"))
+        when(userRepository.findByEmail(EMAIL))
             .thenReturn(Optional.of(user));
 
         // Act
-        customUserDetailService.loadUserByUsername("johndoe");
+        customUserDetailService.loadUserByUsername(EMAIL);
 
         // Assert
         verify(userRepository, times(1))
-            .findByEmail("johndoe@mail.com");
+            .findByEmail(EMAIL);
 
         verifyNoMoreInteractions(userRepository);
     }

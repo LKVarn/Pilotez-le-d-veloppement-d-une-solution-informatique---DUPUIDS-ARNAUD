@@ -1,10 +1,13 @@
-
 package com.datashare.backend.dto;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -24,6 +27,13 @@ class LoginRequestDTOTest {
         validator = factory.getValidator();
     }
 
+    @AfterEach
+    void tearDown() {
+        if (factory != null) {
+            factory.close();
+        }
+    }
+
     @Test
     void testValidLoginRequest() {
         LoginRequestDTO dto = new LoginRequestDTO(
@@ -38,7 +48,7 @@ class LoginRequestDTOTest {
     }
 
     @Test
-    void testInvalidUsername() {
+    void testInvalidEmail() {
         LoginRequestDTO dto = new LoginRequestDTO(
             "",
             "password123"
@@ -49,7 +59,7 @@ class LoginRequestDTOTest {
 
         assertEquals(1, violations.size());
         assertEquals(
-            "mail@mail.com",
+            "email",
             violations.iterator().next().getPropertyPath().toString()
         );
     }
@@ -64,21 +74,29 @@ class LoginRequestDTOTest {
         Set<ConstraintViolation<LoginRequestDTO>> violations =
             validator.validate(dto);
 
-        assertEquals(1, violations.size());
-        assertEquals(
-            "password",
-            violations.iterator().next().getPropertyPath().toString()
-        );
+        assertEquals(2, violations.size());
+
+        assertTrue(violations.stream().allMatch(
+            violation ->
+                violation.getPropertyPath().toString().equals("password")
+        ));
     }
 
     @Test
-    void testNullUsername() {
+    void testNullEmail() {
         LoginRequestDTO dto = new LoginRequestDTO(
             null,
             "password123"
         );
 
-        assertEquals(1, validator.validate(dto).size());
+        Set<ConstraintViolation<LoginRequestDTO>> violations =
+            validator.validate(dto);
+
+        assertEquals(1, violations.size());
+        assertEquals(
+            "email",
+            violations.iterator().next().getPropertyPath().toString()
+        );
     }
 
     @Test
@@ -88,17 +106,36 @@ class LoginRequestDTOTest {
             null
         );
 
-        assertEquals(1, validator.validate(dto).size());
+        Set<ConstraintViolation<LoginRequestDTO>> violations =
+            validator.validate(dto);
+
+        assertEquals(1, violations.size());
+        assertEquals(
+            "password",
+            violations.iterator().next().getPropertyPath().toString()
+        );
     }
 
     @Test
-    void testBlankUsernameAndPassword() {
+    void testBlankEmailAndPassword() {
         LoginRequestDTO dto = new LoginRequestDTO(
             "   ",
             "   "
         );
 
-        assertEquals(2, validator.validate(dto).size());
+        Set<ConstraintViolation<LoginRequestDTO>> violations =
+            validator.validate(dto);
+
+        assertEquals(4, violations.size());
+
+        Map<String, Long> violationsByField = violations.stream()
+            .collect(Collectors.groupingBy(
+                violation -> violation.getPropertyPath().toString(),
+                Collectors.counting()
+            ));
+
+        assertEquals(2L, violationsByField.get("email"));
+        assertEquals(2L, violationsByField.get("password"));
     }
 
     @Test

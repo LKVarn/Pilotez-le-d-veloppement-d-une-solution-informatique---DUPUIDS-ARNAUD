@@ -1,3 +1,4 @@
+
 package com.datashare.backend.controller;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -43,6 +44,9 @@ import jakarta.persistence.EntityNotFoundException;
 @ExtendWith(MockitoExtension.class)
 class UserControllerTest {
 
+    private static final String EMAIL = "johndoe@mail.com";
+    private static final String PASSWORD = "password123";
+
     @Mock
     private UserService userService;
 
@@ -63,8 +67,8 @@ class UserControllerTest {
                 .build();
     }
 
-    private Authentication authAs(String username) {
-        return new UsernamePasswordAuthenticationToken(username, null);
+    private Authentication authAs(String email) {
+        return new UsernamePasswordAuthenticationToken(email, null);
     }
 
     private User buildUser(Long id, String email) {
@@ -83,8 +87,12 @@ class UserControllerTest {
 
     @Test
     void register_shouldReturn201_whenDataIsValid() throws Exception {
-        RegisterDTO dto = new RegisterDTO("John", "Doe", "johndoe@mail.com", "password123");
-        User entity = buildUser(null, "johndoe");
+        RegisterDTO dto = new RegisterDTO(
+                "John", "Doe", EMAIL, PASSWORD
+        );
+
+        User entity = buildUser(null, EMAIL);
+
         when(userDtoMapper.toEntity(dto)).thenReturn(entity);
 
         mockMvc.perform(post("/users/register")
@@ -96,8 +104,12 @@ class UserControllerTest {
     }
 
     @Test
-    void register_shouldReturn400WithFieldErrors_whenDataIsInvalid() throws Exception {
-        RegisterDTO dto = new RegisterDTO("", "Doe", "johndoe@mail.com", "short");
+    void register_shouldReturn400WithFieldErrors_whenDataIsInvalid()
+            throws Exception {
+
+        RegisterDTO dto = new RegisterDTO(
+                "", "Doe", EMAIL, "short"
+        );
 
         mockMvc.perform(post("/users/register")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -118,16 +130,24 @@ class UserControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{ ceci n'est pas du json"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("Corps de requête invalide"));
+                .andExpect(jsonPath("$.message")
+                        .value("Corps de requête invalide"));
 
         verifyNoInteractions(userService);
     }
 
     @Test
-    void register_shouldReturn409_whenUsernameAlreadyExists() throws Exception {
-        RegisterDTO dto = new RegisterDTO("John", "Doe", "johndoe@mail.com", "password123");
-        User entity = buildUser(null, "johndoe");
+    void register_shouldReturn409_whenEmailAlreadyExists()
+            throws Exception {
+
+        RegisterDTO dto = new RegisterDTO(
+                "John", "Doe", EMAIL, PASSWORD
+        );
+
+        User entity = buildUser(null, EMAIL);
+
         when(userDtoMapper.toEntity(dto)).thenReturn(entity);
+
         doThrow(new DataIntegrityViolationException("already exists"))
                 .when(userService).register(entity);
 
@@ -145,21 +165,35 @@ class UserControllerTest {
     // ---------------------------------------------------------------
 
     @Test
-    void login_shouldReturn200WithToken_whenCredentialsAreValid() throws Exception {
-        LoginRequestDTO dto = new LoginRequestDTO("johndoe", "password123");
-        when(userService.login("johndoe", "password123")).thenReturn("jwt-token");
+    void login_shouldReturn200WithToken_whenCredentialsAreValid()
+            throws Exception {
+
+        LoginRequestDTO dto = new LoginRequestDTO(EMAIL, PASSWORD);
+
+        when(userService.login(EMAIL, PASSWORD))
+                .thenReturn("jwt-token");
 
         mockMvc.perform(post("/users/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isOk())
                 .andExpect(content().string("jwt-token"));
+
+        verify(userService).login(EMAIL, PASSWORD);
     }
 
     @Test
-    void login_shouldReturn401_whenCredentialsAreInvalid() throws Exception {
-        LoginRequestDTO dto = new LoginRequestDTO("johndoe", "wrong");
-        when(userService.login("johndoe", "wrong"))
+    void login_shouldReturn401_whenCredentialsAreInvalid()
+            throws Exception {
+
+        String wrongPassword = "wrongpassword";
+
+        LoginRequestDTO dto = new LoginRequestDTO(
+                EMAIL,
+                wrongPassword
+        );
+
+        when(userService.login(EMAIL, wrongPassword))
                 .thenThrow(new BadCredentialsException("Invalid credentials"));
 
         mockMvc.perform(post("/users/login")
@@ -167,7 +201,10 @@ class UserControllerTest {
                 .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401))
-                .andExpect(jsonPath("$.message").value("Identifiants incorrects"));
+                .andExpect(jsonPath("$.message")
+                        .value("Identifiants incorrects"));
+
+        verify(userService).login(EMAIL, wrongPassword);
     }
 
     @Test
@@ -178,7 +215,7 @@ class UserControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fieldErrors.username").exists())
+                .andExpect(jsonPath("$.fieldErrors.email").exists())
                 .andExpect(jsonPath("$.fieldErrors.password").exists());
 
         verifyNoInteractions(userService);
@@ -190,24 +227,35 @@ class UserControllerTest {
 
     @Test
     void getCurrentUser_shouldReturn200WithUser() throws Exception {
-        when(userService.getUserByEmail("johndoe@mail.com"))
-                .thenReturn(buildUser(1L, "johndoe"));
+        when(userService.getUserByEmail(EMAIL))
+                .thenReturn(buildUser(1L, EMAIL));
 
-        mockMvc.perform(get("/users/me").principal(authAs("johndoe")))
+        mockMvc.perform(get("/users/me")
+                .principal(authAs(EMAIL)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.username").value("johndoe"));
+                .andExpect(jsonPath("$.email").value(EMAIL));
+
+        verify(userService).getUserByEmail(EMAIL);
     }
 
     @Test
-    void getCurrentUser_shouldReturn404_whenUserDoesNotExist() throws Exception {
-        when(userService.getUserByEmail("ghost@mail.com"))
-                .thenThrow(new EntityNotFoundException("User not found with username: ghost"));
+    void getCurrentUser_shouldReturn404_whenUserDoesNotExist()
+            throws Exception {
 
-        mockMvc.perform(get("/users/me").principal(authAs("ghost")))
+        String unknownEmail = "ghost@mail.com";
+
+        when(userService.getUserByEmail(unknownEmail))
+                .thenThrow(new EntityNotFoundException(
+                        "User not found with email: " + unknownEmail
+                ));
+
+        mockMvc.perform(get("/users/me")
+                .principal(authAs(unknownEmail)))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.status").value(404))
-                .andExpect(jsonPath("$.message").value("User not found with username: ghost"));
+                .andExpect(jsonPath("$.status").value(404));
+
+        verify(userService).getUserByEmail(unknownEmail);
     }
 
     // ---------------------------------------------------------------
@@ -215,44 +263,65 @@ class UserControllerTest {
     // ---------------------------------------------------------------
 
     @Test
-    void updateUser_shouldReturn200WithNewToken_whenUpdatingOwnAccount() throws Exception {
-        RegisterDTO dto = new RegisterDTO("Jane", "Smith", "janesmith@mail.com", "password123");
-        when(userService.getUserByEmail("johndoe@gmail.com"))
-                .thenReturn(buildUser(1L, "johndoe"));
-        when(userService.login("janesmith", "password123")).thenReturn("new-jwt-token");
+    void updateUser_shouldReturn200WithNewToken_whenUpdatingOwnAccount()
+            throws Exception {
+
+        String newEmail = "janesmith@mail.com";
+
+        RegisterDTO dto = new RegisterDTO(
+                "Jane", "Smith", newEmail, PASSWORD
+        );
+
+        when(userService.getUserByEmail(EMAIL))
+                .thenReturn(buildUser(1L, EMAIL));
+
+        when(userService.login(newEmail, PASSWORD))
+                .thenReturn("new-jwt-token");
 
         mockMvc.perform(put("/users/1")
-                .principal(authAs("johndoe"))
+                .principal(authAs(EMAIL))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isOk())
                 .andExpect(content().string("new-jwt-token"));
 
-        verify(userService).updateUser(1L, "Jane", "Smith", "janesmith");
+        verify(userService).updateUser(
+                1L, "Jane", "Smith", newEmail
+        );
+
+        verify(userService).login(newEmail, PASSWORD);
     }
 
     @Test
-    void updateUser_shouldReturn403_whenUpdatingAnotherAccount() throws Exception {
-        RegisterDTO dto = new RegisterDTO("Jane", "Smith", "janesmith@gmail.com", "password123");
-        when(userService.getUserByEmail("johndoe@mail.com"))
-                .thenReturn(buildUser(1L, "johndoe"));
+    void updateUser_shouldReturn403_whenUpdatingAnotherAccount()
+            throws Exception {
+
+        RegisterDTO dto = new RegisterDTO(
+                "Jane", "Smith", "janesmith@mail.com", PASSWORD
+        );
+
+        when(userService.getUserByEmail(EMAIL))
+                .thenReturn(buildUser(1L, EMAIL));
 
         mockMvc.perform(put("/users/2")
-                .principal(authAs("johndoe"))
+                .principal(authAs(EMAIL))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.status").value(403));
 
-        verify(userService, never()).updateUser(any(), any(), any(), any());
+        verify(userService, never())
+                .updateUser(any(), any(), any(), any());
     }
 
     @Test
-    void updateUser_shouldReturn400_whenBodyIsInvalid() throws Exception {
+    void updateUser_shouldReturn400_whenBodyIsInvalid()
+            throws Exception {
+
         RegisterDTO dto = new RegisterDTO("", "", "", "");
 
         mockMvc.perform(put("/users/1")
-                .principal(authAs("johndoe"))
+                .principal(authAs(EMAIL))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isBadRequest())
@@ -262,15 +331,20 @@ class UserControllerTest {
     }
 
     @Test
-    void updateUser_shouldReturn400_whenIdIsNotANumber() throws Exception {
-        RegisterDTO dto = new RegisterDTO("Jane", "Smith", "janesmith@mail.com", "password123");
+    void updateUser_shouldReturn400_whenIdIsNotANumber()
+            throws Exception {
+
+        RegisterDTO dto = new RegisterDTO(
+                "Jane", "Smith", "janesmith@mail.com", PASSWORD
+        );
 
         mockMvc.perform(put("/users/abc")
-                .principal(authAs("johndoe"))
+                .principal(authAs(EMAIL))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("Paramètre invalide : id"));
+                .andExpect(jsonPath("$.message")
+                        .value("Paramètre invalide : id"));
 
         verifyNoInteractions(userService);
     }
@@ -282,17 +356,22 @@ class UserControllerTest {
     @Test
     void getAllUsers_shouldReturn200WithList() throws Exception {
         when(userService.getAllUsers())
-                .thenReturn(List.of(buildUser(1L, "alice"), buildUser(2L, "bob")));
+                .thenReturn(List.of(
+                        buildUser(1L, "alice@mail.com"),
+                        buildUser(2L, "bob@mail.com")
+                ));
 
         mockMvc.perform(get("/users/list"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].username").value("alice"))
-                .andExpect(jsonPath("$[1].username").value("bob"));
+                .andExpect(jsonPath("$[0].email").value("alice@mail.com"))
+                .andExpect(jsonPath("$[1].email").value("bob@mail.com"));
     }
 
     @Test
-    void getAllUsers_shouldReturnEmptyList_whenNoUsers() throws Exception {
+    void getAllUsers_shouldReturnEmptyList_whenNoUsers()
+            throws Exception {
+
         when(userService.getAllUsers()).thenReturn(List.of());
 
         mockMvc.perform(get("/users/list"))
@@ -305,22 +384,28 @@ class UserControllerTest {
     // ---------------------------------------------------------------
 
     @Test
-    void deleteUser_shouldReturn204_whenDeletingOwnAccount() throws Exception {
-        when(userService.getUserByEmail("johndoe@mail.com"))
-                .thenReturn(buildUser(1L, "johndoe"));
+    void deleteUser_shouldReturn204_whenDeletingOwnAccount()
+            throws Exception {
 
-        mockMvc.perform(delete("/users/1").principal(authAs("johndoe")))
+        when(userService.getUserByEmail(EMAIL))
+                .thenReturn(buildUser(1L, EMAIL));
+
+        mockMvc.perform(delete("/users/1")
+                .principal(authAs(EMAIL)))
                 .andExpect(status().isNoContent());
 
         verify(userService).deleteUser(1L);
     }
 
     @Test
-    void deleteUser_shouldReturn403_whenDeletingAnotherAccount() throws Exception {
-        when(userService.getUserByEmail("johndoe@mail.com"))
-                .thenReturn(buildUser(1L, "johndoe"));
+    void deleteUser_shouldReturn403_whenDeletingAnotherAccount()
+            throws Exception {
 
-        mockMvc.perform(delete("/users/2").principal(authAs("johndoe")))
+        when(userService.getUserByEmail(EMAIL))
+                .thenReturn(buildUser(1L, EMAIL));
+
+        mockMvc.perform(delete("/users/2")
+                .principal(authAs(EMAIL)))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.status").value(403));
 
@@ -328,11 +413,18 @@ class UserControllerTest {
     }
 
     @Test
-    void deleteUser_shouldReturn404_whenCurrentUserDoesNotExist() throws Exception {
-        when(userService.getUserByEmail("ghost@mail.com"))
-                .thenThrow(new EntityNotFoundException("User not found with username: ghost"));
+    void deleteUser_shouldReturn404_whenCurrentUserDoesNotExist()
+            throws Exception {
 
-        mockMvc.perform(delete("/users/1").principal(authAs("ghost")))
+        String unknownEmail = "ghost@mail.com";
+
+        when(userService.getUserByEmail(unknownEmail))
+                .thenThrow(new EntityNotFoundException(
+                        "User not found with email: " + unknownEmail
+                ));
+
+        mockMvc.perform(delete("/users/1")
+                .principal(authAs(unknownEmail)))
                 .andExpect(status().isNotFound());
 
         verify(userService, never()).deleteUser(any());

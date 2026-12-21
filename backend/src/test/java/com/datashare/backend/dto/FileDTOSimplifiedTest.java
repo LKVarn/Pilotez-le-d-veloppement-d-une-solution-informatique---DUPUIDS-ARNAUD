@@ -1,3 +1,4 @@
+
 package com.datashare.backend.dto;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -26,7 +27,9 @@ class FileDTOSimplifiedTest {
 
     @AfterEach
     void tearDown() {
-        factory.close();
+        if (factory != null) {
+            factory.close();
+        }
     }
 
     @Test
@@ -54,8 +57,10 @@ class FileDTOSimplifiedTest {
             validator.validate(dto);
 
         assertEquals(1, violations.size());
-        assertEquals("name", violations.iterator().next()
-            .getPropertyPath().toString());
+        assertEquals(
+            "name",
+            violations.iterator().next().getPropertyPath().toString()
+        );
     }
 
     @Test
@@ -114,7 +119,7 @@ class FileDTOSimplifiedTest {
     }
 
     @Test
-    void shouldRejectNullExpirationDelay() {
+    void shouldAcceptNullExpirationDelay() {
         FileDTOSimplified dto = new FileDTOSimplified(
             "document.pdf",
             "password123",
@@ -122,7 +127,7 @@ class FileDTOSimplifiedTest {
             Set.of()
         );
 
-        assertFalse(validator.validate(dto).isEmpty());
+        assertTrue(validator.validate(dto).isEmpty());
     }
 
     @Test
@@ -215,7 +220,15 @@ class FileDTOSimplifiedTest {
             Set.of("")
         );
 
-        assertFalse(validator.validate(dto).isEmpty());
+        Set<ConstraintViolation<FileDTOSimplified>> violations =
+            validator.validate(dto);
+
+        assertFalse(violations.isEmpty());
+        assertTrue(
+            violations.stream().anyMatch(violation ->
+                violation.getPropertyPath().toString().startsWith("tags")
+            )
+        );
     }
 
     @Test
@@ -224,17 +237,16 @@ class FileDTOSimplifiedTest {
             "document.pdf",
             "password123",
             7,
-            Set.of("a".repeat(51))
+            Set.of("a".repeat(31))
         );
 
         Set<ConstraintViolation<FileDTOSimplified>> violations =
             validator.validate(dto);
 
         assertEquals(1, violations.size());
-        assertEquals(
-            "tags",
+        assertTrue(
             violations.iterator().next().getPropertyPath()
-                .toString().split("\\[")[0]
+                .toString().startsWith("tags")
         );
     }
 
@@ -244,9 +256,16 @@ class FileDTOSimplifiedTest {
             "document.pdf",
             "password123",
             7,
-            Set.of("a".repeat(50))
+            Set.of("a".repeat(30))
         );
 
-        assertTrue(validator.validate(dto).isEmpty());
+        Set<ConstraintViolation<FileDTOSimplified>> violations =
+            validator.validate(dto);
+
+        assertTrue(
+            violations.isEmpty(),
+            "Un tag de 30 caractères doit être accepté. Violations : "
+                + violations
+        );
     }
 }

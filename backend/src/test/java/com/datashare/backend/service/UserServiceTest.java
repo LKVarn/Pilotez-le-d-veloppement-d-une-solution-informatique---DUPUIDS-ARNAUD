@@ -1,3 +1,4 @@
+
 package com.datashare.backend.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -33,6 +34,10 @@ import jakarta.persistence.EntityNotFoundException;
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
 
+    private static final String EMAIL = "johndoe@mail.com";
+    private static final String PASSWORD = "password123";
+    private static final String HASHED_PASSWORD = "hashed-password";
+
     @Mock
     private UserRepository userRepository;
 
@@ -56,7 +61,7 @@ class UserServiceTest {
         user.setFirstName("John");
         user.setLastName("Doe");
         user.setEmail(email);
-        user.setPassword("hashed-password");
+        user.setPassword(HASHED_PASSWORD);
         return user;
     }
 
@@ -66,7 +71,7 @@ class UserServiceTest {
 
     @Test
     void createUser_shouldSaveAndReturnUser() {
-        User user = buildUser(null, "johndoe");
+        User user = buildUser(null, EMAIL);
         when(userRepository.save(user)).thenReturn(user);
 
         User result = userService.createUser(user);
@@ -81,7 +86,7 @@ class UserServiceTest {
 
     @Test
     void deleteUser_shouldDelete_whenUserExists() {
-        User user = buildUser(1L, "johndoe");
+        User user = buildUser(1L, EMAIL);
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
 
         userService.deleteUser(1L);
@@ -106,7 +111,7 @@ class UserServiceTest {
 
     @Test
     void updateUser_shouldUpdateFieldsAndSave_whenUserExists() {
-        User user = buildUser(1L, "johndoe");
+        User user = buildUser(1L, EMAIL);
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
 
         userService.updateUser(1L, "Jane", "Smith", "janesmith@mail.com");
@@ -114,6 +119,7 @@ class UserServiceTest {
         assertThat(user.getFirstName()).isEqualTo("Jane");
         assertThat(user.getLastName()).isEqualTo("Smith");
         assertThat(user.getEmail()).isEqualTo("janesmith@mail.com");
+
         verify(userRepository).save(user);
     }
 
@@ -121,7 +127,8 @@ class UserServiceTest {
     void updateUser_shouldThrowEntityNotFound_whenUserDoesNotExist() {
         when(userRepository.findById(99L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> userService.updateUser(99L, "Jane", "Smith", "janesmith@mail.com"))
+        assertThatThrownBy(() ->
+                userService.updateUser(99L, "Jane", "Smith", "janesmith@mail.com"))
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("99");
 
@@ -129,12 +136,12 @@ class UserServiceTest {
     }
 
     // ---------------------------------------------------------------
-    // getUserByID / getUserByUsername
+    // getUserByID / getUserByEmail
     // ---------------------------------------------------------------
 
     @Test
     void getUserByID_shouldReturnUser_whenUserExists() {
-        User user = buildUser(1L, "johndoe");
+        User user = buildUser(1L, EMAIL);
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
 
         assertThat(userService.getUserByID(1L)).isSameAs(user);
@@ -150,20 +157,21 @@ class UserServiceTest {
     }
 
     @Test
-    void getUserByUsername_shouldReturnUser_whenUserExists() {
-        User user = buildUser(1L, "johndoe");
-        when(userRepository.findByEmail("johndoe@mail.com")).thenReturn(Optional.of(user));
+    void getUserByEmail_shouldReturnUser_whenUserExists() {
+        User user = buildUser(1L, EMAIL);
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
 
-        assertThat(userService.getUserByEmail("johndoe@mail.com")).isSameAs(user);
+        assertThat(userService.getUserByEmail(EMAIL)).isSameAs(user);
     }
 
     @Test
-    void getUserByUsername_shouldThrowEntityNotFound_whenUserDoesNotExist() {
-        when(userRepository.findByEmail("ghost@mail.com")).thenReturn(Optional.empty());
+    void getUserByEmail_shouldThrowEntityNotFound_whenUserDoesNotExist() {
+        String unknownEmail = "ghost@mail.com";
+        when(userRepository.findByEmail(unknownEmail)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> userService.getUserByEmail("ghost@mail.com"))
+        assertThatThrownBy(() -> userService.getUserByEmail(unknownEmail))
                 .isInstanceOf(EntityNotFoundException.class)
-                .hasMessageContaining("ghost");
+                .hasMessageContaining(unknownEmail);
     }
 
     // ---------------------------------------------------------------
@@ -172,27 +180,31 @@ class UserServiceTest {
 
     @Test
     void login_shouldReturnToken_whenCredentialsAreValid() {
-        User user = buildUser(1L, "johndoe");
-        when(userRepository.findByEmail("johndoe@mail.com")).thenReturn(Optional.of(user));
-        when(passwordEncoder.matches("password123", "hashed-password")).thenReturn(true);
+        User user = buildUser(1L, EMAIL);
+
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches(PASSWORD, HASHED_PASSWORD)).thenReturn(true);
         when(jwtService.generateToken(any(UserDetails.class))).thenReturn("jwt-token");
 
-        String token = userService.login("johndoe", "password123");
+        String token = userService.login(EMAIL, PASSWORD);
 
         assertThat(token).isEqualTo("jwt-token");
 
-        ArgumentCaptor<UserDetails> captor = ArgumentCaptor.forClass(UserDetails.class);
+        ArgumentCaptor<UserDetails> captor =
+                ArgumentCaptor.forClass(UserDetails.class);
+
         verify(jwtService).generateToken(captor.capture());
-        assertThat(captor.getValue().getUsername()).isEqualTo("johndoe");
+        assertThat(captor.getValue().getUsername()).isEqualTo(EMAIL);
     }
 
     @Test
     void login_shouldThrowBadCredentials_whenPasswordIsWrong() {
-        User user = buildUser(1L, "johndoe");
-        when(userRepository.findByEmail("johndoe@mail.com")).thenReturn(Optional.of(user));
-        when(passwordEncoder.matches("wrong", "hashed-password")).thenReturn(false);
+        User user = buildUser(1L, EMAIL);
 
-        assertThatThrownBy(() -> userService.login("johndoe@mail.com", "wrong"))
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("wrong", HASHED_PASSWORD)).thenReturn(false);
+
+        assertThatThrownBy(() -> userService.login(EMAIL, "wrong"))
                 .isInstanceOf(BadCredentialsException.class);
 
         verifyNoInteractions(jwtService);
@@ -200,17 +212,18 @@ class UserServiceTest {
 
     @Test
     void login_shouldThrowBadCredentials_whenUserDoesNotExist() {
-        when(userRepository.findByEmail("ghost@mail.com")).thenReturn(Optional.empty());
+        String unknownEmail = "ghost@mail.com";
+        when(userRepository.findByEmail(unknownEmail)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> userService.login("ghost@mail.com", "password123"))
+        assertThatThrownBy(() -> userService.login(unknownEmail, PASSWORD))
                 .isInstanceOf(BadCredentialsException.class);
 
         verifyNoInteractions(passwordEncoder, jwtService);
     }
 
     @Test
-    void login_shouldThrowIllegalArgument_whenLoginIsNull() {
-        assertThatThrownBy(() -> userService.login(null, "password123"))
+    void login_shouldThrowIllegalArgument_whenEmailIsNull() {
+        assertThatThrownBy(() -> userService.login(null, PASSWORD))
                 .isInstanceOf(IllegalArgumentException.class);
 
         verifyNoInteractions(userRepository, passwordEncoder, jwtService);
@@ -218,7 +231,7 @@ class UserServiceTest {
 
     @Test
     void login_shouldThrowIllegalArgument_whenPasswordIsNull() {
-        assertThatThrownBy(() -> userService.login("johndoe@mail.com", null))
+        assertThatThrownBy(() -> userService.login(EMAIL, null))
                 .isInstanceOf(IllegalArgumentException.class);
 
         verifyNoInteractions(userRepository, passwordEncoder, jwtService);
@@ -230,23 +243,30 @@ class UserServiceTest {
 
     @Test
     void getCurrentUser_shouldReturnAuthenticatedUser() {
-        User user = buildUser(1L, "johndoe");
-        SecurityContextHolder.getContext()
-                .setAuthentication(new UsernamePasswordAuthenticationToken("johndoe@mail.com", null));
-        when(userRepository.findByEmail("johndoe@mail.com")).thenReturn(Optional.of(user));
+        User user = buildUser(1L, EMAIL);
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(EMAIL, null)
+        );
+
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
 
         assertThat(userService.getCurrentUser()).isSameAs(user);
     }
 
     @Test
     void getCurrentUser_shouldThrowEntityNotFound_whenUserDoesNotExist() {
-        SecurityContextHolder.getContext()
-                .setAuthentication(new UsernamePasswordAuthenticationToken("ghost", null));
-        when(userRepository.findByEmail("ghost@mail.com")).thenReturn(Optional.empty());
+        String unknownEmail = "ghost@mail.com";
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(unknownEmail, null)
+        );
+
+        when(userRepository.findByEmail(unknownEmail)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> userService.getCurrentUser())
                 .isInstanceOf(EntityNotFoundException.class)
-                .hasMessageContaining("ghost");
+                .hasMessageContaining(unknownEmail);
     }
 
     // ---------------------------------------------------------------
@@ -255,10 +275,15 @@ class UserServiceTest {
 
     @Test
     void getAllUsers_shouldReturnAllUsers() {
-        List<User> users = List.of(buildUser(1L, "alice"), buildUser(2L, "bob"));
+        List<User> users = List.of(
+                buildUser(1L, "alice@mail.com"),
+                buildUser(2L, "bob@mail.com")
+        );
+
         when(userRepository.findAll()).thenReturn(users);
 
-        assertThat(userService.getAllUsers()).containsExactlyElementsOf(users);
+        assertThat(userService.getAllUsers())
+                .containsExactlyElementsOf(users);
     }
 
     @Test
@@ -273,29 +298,33 @@ class UserServiceTest {
     // ---------------------------------------------------------------
 
     @Test
-    void register_shouldEncodePasswordAndSave_whenUsernameIsFree() {
-        User user = buildUser(null, "johndoe");
+    void register_shouldEncodePasswordAndSave_whenEmailIsAvailable() {
+        User user = buildUser(null, EMAIL);
         user.setPassword("plain-password");
-        when(userRepository.findByEmail("johndoe@mail.com")).thenReturn(Optional.empty());
-        when(passwordEncoder.encode("plain-password")).thenReturn("encoded-password");
+
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.empty());
+        when(passwordEncoder.encode("plain-password"))
+                .thenReturn("encoded-password");
 
         userService.register(user);
 
         ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(captor.capture());
-        assertThat(captor.getValue().getUsername()).isEqualTo("johndoe");
+
+        assertThat(captor.getValue().getEmail()).isEqualTo(EMAIL);
         assertThat(captor.getValue().getPassword()).isEqualTo("encoded-password");
     }
 
     @Test
-    void register_shouldThrowDataIntegrityViolation_whenUsernameAlreadyExists() {
-        User existing = buildUser(1L, "johndoe");
-        User newUser = buildUser(null, "johndoe");
-        when(userRepository.findByEmail("johndoe@mail.com")).thenReturn(Optional.of(existing));
+    void register_shouldThrowDataIntegrityViolation_whenEmailAlreadyExists() {
+        User existing = buildUser(1L, EMAIL);
+        User newUser = buildUser(null, EMAIL);
+
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(existing));
 
         assertThatThrownBy(() -> userService.register(newUser))
                 .isInstanceOf(DataIntegrityViolationException.class)
-                .hasMessageContaining("johndoe");
+                .hasMessageContaining(EMAIL);
 
         verify(userRepository, never()).save(any(User.class));
         verifyNoInteractions(passwordEncoder);
