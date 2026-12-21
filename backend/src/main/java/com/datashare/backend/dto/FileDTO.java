@@ -1,10 +1,10 @@
-
 package com.datashare.backend.dto;
+
+import java.util.Set;
 
 import com.datashare.backend.entities.User;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
@@ -20,5 +20,7 @@ public record FileDTO(
     String password,
 
     @Positive
-    Integer expirationDelay
+    Integer expirationDelay,
+
+    Set<@NotBlank @Size(max = 50, message = "Un tag ne peut pas dépasser 50 caractères") String> tags
 ) {}

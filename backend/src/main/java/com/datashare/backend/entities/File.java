@@ -1,12 +1,17 @@
 package com.datashare.backend.entities;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -37,6 +42,13 @@ public class File  {
     private String fileToken;
     @Column (name= "password", nullable = true)
     private String password;
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(
+        name = "file_tags",
+        joinColumns = @JoinColumn(name = "file_id")
+    )
+    @Column(name = "tag", length = 50, nullable = false)
+    private Set<String> tags = new HashSet<>();
     @Column(name = "expiration_delay", nullable = false)
     private Integer expirationDelay = 7;
     

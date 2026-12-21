@@ -1,5 +1,7 @@
 package com.datashare.backend.dto;
 
+import java.util.Set;
+
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -17,5 +19,8 @@ public record FileDTOSimplified(
     @NotNull
     @Positive
     @Max(value = 7, message = "Le délai d'expiration ne peut pas dépasser 7 jours")
-    Integer expirationDelay
+    Integer expirationDelay,
+
+    Set<@NotBlank @Size(max = 50, message = "Un tag ne peut pas dépasser 50 caractères") String> tags
+
 ) {}
