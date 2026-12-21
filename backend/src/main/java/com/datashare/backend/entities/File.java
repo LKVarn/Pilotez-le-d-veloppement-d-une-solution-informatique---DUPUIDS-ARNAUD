@@ -11,7 +11,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -39,7 +38,7 @@ public class File  {
     @Column (name= "password", nullable = true)
     private String password;
     @Column(name = "expiration_delay", nullable = false)
-    private Integer expirationDelay;
+    private Integer expirationDelay = 7;
     
     @CreationTimestamp
     @Column(name = "created_at")
