@@ -1,0 +1,17 @@
+com\datashare\backend\config\security\CustomUserDetailServiceTest.class
+com\datashare\backend\mapper\UserDtoMapperTest.class
+com\datashare\backend\entities\FileTest.class
+com\datashare\backend\config\RessourceTest.class
+com\datashare\backend\service\JwtServiceTest.class
+com\datashare\backend\exception\GlobalExceptionHandlerTest.class
+com\datashare\backend\service\UserServiceTest.class
+com\datashare\backend\dto\FileDTOTest.class
+com\datashare\backend\controller\UserControllerTest.class
+com\datashare\backend\dto\LoginRequestDTOTest.class
+com\datashare\backend\config\logging\RequestLoggingFilterConfigTest.class
+com\datashare\backend\dto\FileDTOSimplifiedTest.class
+com\datashare\backend\dto\RegisterDTOTest.class
+com\datashare\backend\mapper\FileDtoMapperTest.class
+com\datashare\backend\config\security\SpringSecurityConfigTest.class
+com\datashare\backend\mapper\FileDtoSimplifiedMapperTest.class
+com\datashare\backend\entities\UserTest.class
