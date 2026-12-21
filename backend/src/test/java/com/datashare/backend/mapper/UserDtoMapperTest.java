@@ -26,7 +26,7 @@ class UserDtoMapperTest {
         RegisterDTO dto = new RegisterDTO(
             "John",
             "Doe",
-            "johndoe",
+            "johndoe@mail.com",
             "password123"
         );
 
@@ -38,7 +38,7 @@ class UserDtoMapperTest {
 
         assertEquals("John", user.getFirstName());
         assertEquals("Doe", user.getLastName());
-        assertEquals("johndoe", user.getUsername());
+        assertEquals("johndoe@mail.com", user.getEmail());
         assertEquals("password123", user.getPassword());
     }
 
@@ -79,7 +79,7 @@ class UserDtoMapperTest {
 
         assertNull(user.getFirstName());
         assertNull(user.getLastName());
-        assertNull(user.getUsername());
+        assertNull(user.getEmail());
         assertNull(user.getPassword());
     }
 

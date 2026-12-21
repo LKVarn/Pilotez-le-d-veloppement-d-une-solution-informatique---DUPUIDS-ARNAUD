@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,7 +32,7 @@ class UserTest {
             1L,
             "John",
             "Doe",
-            "johndoe",
+            "johndoe@mail.com",
             "password123",
             now,
             now
@@ -42,7 +41,7 @@ class UserTest {
         assertEquals(1L, newUser.getId());
         assertEquals("John", newUser.getFirstName());
         assertEquals("Doe", newUser.getLastName());
-        assertEquals("johndoe", newUser.getUsername());
+        assertEquals("johndoe@mail.com", newUser.getUsername());
         assertEquals("password123", newUser.getPassword());
         assertEquals(now, newUser.getCreated_at());
         assertEquals(now, newUser.getUpdated_at());
@@ -55,7 +54,7 @@ class UserTest {
         user.setId(1L);
         user.setFirstName("John");
         user.setLastName("Doe");
-        user.setUsername("johndoe");
+        user.setEmail("johndoe@mail.com");
         user.setPassword("password123");
         user.setCreated_at(now);
         user.setUpdated_at(now);
@@ -63,7 +62,7 @@ class UserTest {
         assertEquals(1L, user.getId());
         assertEquals("John", user.getFirstName());
         assertEquals("Doe", user.getLastName());
-        assertEquals("johndoe", user.getUsername());
+        assertEquals("johndoe@mail.com", user.getUsername());
         assertEquals("password123", user.getPassword());
         assertEquals(now, user.getCreated_at());
         assertEquals(now, user.getUpdated_at());
@@ -100,7 +99,7 @@ class UserTest {
 
     @Test
     void testToString() {
-        user.setUsername("johndoe");
+        user.setEmail("johndoe@mail.com");
 
         assertTrue(user.toString().contains("johndoe"));
     }
@@ -110,7 +109,7 @@ class UserTest {
             1L,
             "John",
             "Doe",
-            "johndoe",
+            "johndoe@mail.com",
             "password123",
             LocalDateTime.now(),
             LocalDateTime.now()

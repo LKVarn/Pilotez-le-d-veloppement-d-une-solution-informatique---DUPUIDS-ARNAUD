@@ -24,7 +24,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -68,12 +67,12 @@ class UserControllerTest {
         return new UsernamePasswordAuthenticationToken(username, null);
     }
 
-    private User buildUser(Long id, String username) {
+    private User buildUser(Long id, String email) {
         User user = new User();
         user.setId(id);
         user.setFirstName("John");
         user.setLastName("Doe");
-        user.setUsername(username);
+        user.setEmail(email);
         user.setPassword("hashed-password");
         return user;
     }
@@ -84,7 +83,7 @@ class UserControllerTest {
 
     @Test
     void register_shouldReturn201_whenDataIsValid() throws Exception {
-        RegisterDTO dto = new RegisterDTO("John", "Doe", "johndoe", "password123");
+        RegisterDTO dto = new RegisterDTO("John", "Doe", "johndoe@mail.com", "password123");
         User entity = buildUser(null, "johndoe");
         when(userDtoMapper.toEntity(dto)).thenReturn(entity);
 
@@ -98,7 +97,7 @@ class UserControllerTest {
 
     @Test
     void register_shouldReturn400WithFieldErrors_whenDataIsInvalid() throws Exception {
-        RegisterDTO dto = new RegisterDTO("", "Doe", "johndoe", "short");
+        RegisterDTO dto = new RegisterDTO("", "Doe", "johndoe@mail.com", "short");
 
         mockMvc.perform(post("/users/register")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -126,7 +125,7 @@ class UserControllerTest {
 
     @Test
     void register_shouldReturn409_whenUsernameAlreadyExists() throws Exception {
-        RegisterDTO dto = new RegisterDTO("John", "Doe", "johndoe", "password123");
+        RegisterDTO dto = new RegisterDTO("John", "Doe", "johndoe@mail.com", "password123");
         User entity = buildUser(null, "johndoe");
         when(userDtoMapper.toEntity(dto)).thenReturn(entity);
         doThrow(new DataIntegrityViolationException("already exists"))
@@ -191,7 +190,7 @@ class UserControllerTest {
 
     @Test
     void getCurrentUser_shouldReturn200WithUser() throws Exception {
-        when(userService.getUserByUsername("johndoe"))
+        when(userService.getUserByEmail("johndoe@mail.com"))
                 .thenReturn(buildUser(1L, "johndoe"));
 
         mockMvc.perform(get("/users/me").principal(authAs("johndoe")))
@@ -202,7 +201,7 @@ class UserControllerTest {
 
     @Test
     void getCurrentUser_shouldReturn404_whenUserDoesNotExist() throws Exception {
-        when(userService.getUserByUsername("ghost"))
+        when(userService.getUserByEmail("ghost@mail.com"))
                 .thenThrow(new EntityNotFoundException("User not found with username: ghost"));
 
         mockMvc.perform(get("/users/me").principal(authAs("ghost")))
@@ -217,8 +216,8 @@ class UserControllerTest {
 
     @Test
     void updateUser_shouldReturn200WithNewToken_whenUpdatingOwnAccount() throws Exception {
-        RegisterDTO dto = new RegisterDTO("Jane", "Smith", "janesmith", "password123");
-        when(userService.getUserByUsername("johndoe"))
+        RegisterDTO dto = new RegisterDTO("Jane", "Smith", "janesmith@mail.com", "password123");
+        when(userService.getUserByEmail("johndoe@gmail.com"))
                 .thenReturn(buildUser(1L, "johndoe"));
         when(userService.login("janesmith", "password123")).thenReturn("new-jwt-token");
 
@@ -234,8 +233,8 @@ class UserControllerTest {
 
     @Test
     void updateUser_shouldReturn403_whenUpdatingAnotherAccount() throws Exception {
-        RegisterDTO dto = new RegisterDTO("Jane", "Smith", "janesmith", "password123");
-        when(userService.getUserByUsername("johndoe"))
+        RegisterDTO dto = new RegisterDTO("Jane", "Smith", "janesmith@gmail.com", "password123");
+        when(userService.getUserByEmail("johndoe@mail.com"))
                 .thenReturn(buildUser(1L, "johndoe"));
 
         mockMvc.perform(put("/users/2")
@@ -264,7 +263,7 @@ class UserControllerTest {
 
     @Test
     void updateUser_shouldReturn400_whenIdIsNotANumber() throws Exception {
-        RegisterDTO dto = new RegisterDTO("Jane", "Smith", "janesmith", "password123");
+        RegisterDTO dto = new RegisterDTO("Jane", "Smith", "janesmith@mail.com", "password123");
 
         mockMvc.perform(put("/users/abc")
                 .principal(authAs("johndoe"))
@@ -307,7 +306,7 @@ class UserControllerTest {
 
     @Test
     void deleteUser_shouldReturn204_whenDeletingOwnAccount() throws Exception {
-        when(userService.getUserByUsername("johndoe"))
+        when(userService.getUserByEmail("johndoe@mail.com"))
                 .thenReturn(buildUser(1L, "johndoe"));
 
         mockMvc.perform(delete("/users/1").principal(authAs("johndoe")))
@@ -318,7 +317,7 @@ class UserControllerTest {
 
     @Test
     void deleteUser_shouldReturn403_whenDeletingAnotherAccount() throws Exception {
-        when(userService.getUserByUsername("johndoe"))
+        when(userService.getUserByEmail("johndoe@mail.com"))
                 .thenReturn(buildUser(1L, "johndoe"));
 
         mockMvc.perform(delete("/users/2").principal(authAs("johndoe")))
@@ -330,7 +329,7 @@ class UserControllerTest {
 
     @Test
     void deleteUser_shouldReturn404_whenCurrentUserDoesNotExist() throws Exception {
-        when(userService.getUserByUsername("ghost"))
+        when(userService.getUserByEmail("ghost@mail.com"))
                 .thenThrow(new EntityNotFoundException("User not found with username: ghost"));
 
         mockMvc.perform(delete("/users/1").principal(authAs("ghost")))

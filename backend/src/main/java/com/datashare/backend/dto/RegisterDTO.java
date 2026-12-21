@@ -13,9 +13,6 @@ public record RegisterDTO(
     String lastName,
 
     @NotBlank
-    String username,
-
-    @NotBlank
     @Email(message = "L'adresse email n'est pas valide")
     @Size(max = 255, message = "L'adresse email est trop longue")
     String email,

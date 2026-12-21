@@ -45,7 +45,7 @@ public class UserService {
     }
 
     // Modifier les informations d'un User
-    public void updateUser(Long id, String firstname, String lastname, String username, String email) {
+    public void updateUser(Long id, String firstname, String lastname, String email) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("User not found with id: " + id));
 
@@ -63,20 +63,20 @@ public class UserService {
     }
 
     // Récupérer un User à partir de son username
-    public User getUserByUsername(String username) {
-        return userRepository.findByUsername(username)
-                .orElseThrow(() -> new EntityNotFoundException("User not found with username: " + username));
+    public User getUserByEmail(String email) {
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new EntityNotFoundException("User not found with username: " + email));
     }
     // #endregion
 
-    public String login(String login, String password) {
-        Assert.notNull(login, "Login must not be null");
+    public String login(String email, String password) {
+        Assert.notNull(email, "Email must not be null");
         Assert.notNull(password, "Password must not be null");
 
-        Optional<User> user = userRepository.findByUsername(login);
+        Optional<User> user = userRepository.findByEmail(email);
         if (user.isPresent() && passwordEncoder.matches(password, user.get().getPassword())) {
             UserDetails userDetails = org.springframework.security.core.userdetails.User.builder()
-                    .username(login).password(password).build();
+                    .username(email).password(password).build();
             return jwtService.generateToken(userDetails);
         } else {
             throw new BadCredentialsException("Invalid credentials");
@@ -86,13 +86,13 @@ public class UserService {
     // Récupérer les informations de l'utilisateur connecté
     public User getCurrentUser() {
 
-        String username = SecurityContextHolder.getContext()
+        String email = SecurityContextHolder.getContext()
                 .getAuthentication()
                 .getName();
 
-        return userRepository.findByUsername(username)
+        return userRepository.findByEmail(email)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "User not found: " + username));
+                        "User not found: " + email));
     }
 
     // Récupérer la liste de tous les Users
@@ -105,7 +105,7 @@ public class UserService {
         Assert.notNull(user, "User must not be null");
         log.info("Registering new user");
 
-        Optional<User> optionalUser = userRepository.findByUsername(user.getUsername());
+        Optional<User> optionalUser = userRepository.findByEmail(user.getEmail());
         if (optionalUser.isPresent()) {
             throw new DataIntegrityViolationException("User with login " + user.getUsername() + " already exists");
         }

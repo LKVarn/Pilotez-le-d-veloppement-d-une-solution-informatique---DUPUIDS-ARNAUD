@@ -36,7 +36,7 @@ class CustomUserDetailServiceTest {
         user.setId(1L);
         user.setFirstName("John");
         user.setLastName("Doe");
-        user.setUsername("johndoe");
+        user.setEmail("johndoe@mail.com");
         user.setPassword("password123");
     }
 
@@ -44,7 +44,7 @@ class CustomUserDetailServiceTest {
     void testLoadUserByUsernameSuccess() {
 
         // Arrange
-        when(userRepository.findByUsername("johndoe"))
+        when(userRepository.findByEmail("johndoe@mail.com"))
             .thenReturn(Optional.of(user));
 
         // Act
@@ -57,14 +57,14 @@ class CustomUserDetailServiceTest {
         assertEquals("password123", result.getPassword());
 
         verify(userRepository, times(1))
-            .findByUsername("johndoe");
+            .findByEmail("johndoe@mail.com");
     }
 
     @Test
     void testLoadUserByUsernameNotFound() {
 
         // Arrange
-        when(userRepository.findByUsername("unknown"))
+        when(userRepository.findByEmail("unknown"))
             .thenReturn(Optional.empty());
 
         // Act & Assert
@@ -79,14 +79,14 @@ class CustomUserDetailServiceTest {
         );
 
         verify(userRepository, times(1))
-            .findByUsername("unknown");
+            .findByEmail("unknown");
     }
 
     @Test
     void testLoadUserByUsernameRepositoryCalledOnce() {
 
         // Arrange
-        when(userRepository.findByUsername("johndoe"))
+        when(userRepository.findByEmail("johndoe@mail.com"))
             .thenReturn(Optional.of(user));
 
         // Act
@@ -94,7 +94,7 @@ class CustomUserDetailServiceTest {
 
         // Assert
         verify(userRepository, times(1))
-            .findByUsername("johndoe");
+            .findByEmail("johndoe@mail.com");
 
         verifyNoMoreInteractions(userRepository);
     }

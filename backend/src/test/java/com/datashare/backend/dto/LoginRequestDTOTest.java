@@ -27,7 +27,7 @@ class LoginRequestDTOTest {
     @Test
     void testValidLoginRequest() {
         LoginRequestDTO dto = new LoginRequestDTO(
-            "johndoe",
+            "johndoe@mail.com",
             "password123"
         );
 
@@ -49,7 +49,7 @@ class LoginRequestDTOTest {
 
         assertEquals(1, violations.size());
         assertEquals(
-            "username",
+            "mail@mail.com",
             violations.iterator().next().getPropertyPath().toString()
         );
     }
@@ -57,7 +57,7 @@ class LoginRequestDTOTest {
     @Test
     void testInvalidPassword() {
         LoginRequestDTO dto = new LoginRequestDTO(
-            "johndoe",
+            "johndoe@mail.com",
             ""
         );
 
@@ -84,7 +84,7 @@ class LoginRequestDTOTest {
     @Test
     void testNullPassword() {
         LoginRequestDTO dto = new LoginRequestDTO(
-            "johndoe",
+            "johndoe@mail.com",
             null
         );
 
@@ -104,11 +104,11 @@ class LoginRequestDTOTest {
     @Test
     void testRecordAccessors() {
         LoginRequestDTO dto = new LoginRequestDTO(
-            "johndoe",
+            "johndoe@mail.com",
             "password123"
         );
 
-        assertEquals("johndoe", dto.username());
+        assertEquals("johndoe@mail.com", dto.email());
         assertEquals("password123", dto.password());
     }
 }

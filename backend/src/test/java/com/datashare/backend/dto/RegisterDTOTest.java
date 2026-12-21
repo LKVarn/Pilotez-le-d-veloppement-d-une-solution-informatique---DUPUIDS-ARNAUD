@@ -29,7 +29,7 @@ class RegisterDTOTest {
         RegisterDTO dto = new RegisterDTO(
             "John",
             "Doe",
-            "johndoe",
+            "johndoe@mail.com",
             "password123"
         );
 
@@ -44,7 +44,7 @@ class RegisterDTOTest {
         RegisterDTO dto = new RegisterDTO(
             "",
             "Doe",
-            "johndoe",
+            "johndoe@mail.com",
             "password123"
         );
 
@@ -56,7 +56,7 @@ class RegisterDTOTest {
         RegisterDTO dto = new RegisterDTO(
             "John",
             " ",
-            "johndoe",
+            "johndoe@mail.com",
             "password123"
         );
 
@@ -80,7 +80,7 @@ class RegisterDTOTest {
         RegisterDTO dto = new RegisterDTO(
             "John",
             "Doe",
-            "johndoe",
+            "johndoe@mail.com",
             ""
         );
 
@@ -101,7 +101,7 @@ class RegisterDTOTest {
         RegisterDTO dto = new RegisterDTO(
             "John",
             "Doe",
-            "johndoe",
+            "johndoe@mail.com",
             "pass123"
         );
 
@@ -126,7 +126,7 @@ class RegisterDTOTest {
         RegisterDTO dto = new RegisterDTO(
             "John",
             "Doe",
-            "johndoe",
+            "johndoe@mail.com",
             "pass1234"
         );
 
@@ -153,13 +153,13 @@ class RegisterDTOTest {
         RegisterDTO dto = new RegisterDTO(
             "John",
             "Doe",
-            "johndoe",
+            "johndoe@mail.com",
             "password123"
         );
 
         assertEquals("John", dto.firstName());
         assertEquals("Doe", dto.lastName());
-        assertEquals("johndoe", dto.username());
+        assertEquals("johndoe@mail.com", dto.email());
         assertEquals("password123", dto.password());
     }
 }
