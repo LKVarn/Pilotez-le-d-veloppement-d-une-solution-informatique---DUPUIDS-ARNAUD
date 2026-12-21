@@ -4,6 +4,7 @@ package com.datashare.backend.entities;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.LocalDateTime;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,6 +24,7 @@ class FileTest {
             owner,
             "token123",
             "hashedPassword",
+            Set.of("travail", "important"),
             7,
             LocalDateTime.of(2026, 12, 18, 10, 0),
             LocalDateTime.of(2026, 12, 18, 11, 0)
@@ -37,6 +39,7 @@ class FileTest {
         assertSame(owner, file.getOwner());
         assertEquals("token123", file.getFileToken());
         assertEquals("hashedPassword", file.getPassword());
+        assertEquals(Set.of("travail", "important"), file.getTags());
         assertEquals(7, file.getExpirationDelay());
     }
 
@@ -50,18 +53,29 @@ class FileTest {
         assertNull(newFile.getOwner());
         assertNull(newFile.getFileToken());
         assertNull(newFile.getPassword());
-        assertNull(newFile.getExpirationDelay());
+
+        // Les tags sont initialisés avec un HashSet vide
+        assertNotNull(newFile.getTags());
+        assertTrue(newFile.getTags().isEmpty());
+
+        // Le délai d'expiration vaut 7 par défaut
+        assertEquals(7, newFile.getExpirationDelay());
+
+        assertNull(newFile.getCreated_at());
+        assertNull(newFile.getUpdated_at());
     }
 
     @Test
     void shouldUpdateFileProperties() {
         User newOwner = new User();
+        Set<String> newTags = Set.of("projet", "personnel");
 
         file.setId(2L);
         file.setName("image.png");
         file.setOwner(newOwner);
         file.setFileToken("newToken");
         file.setPassword("newHashedPassword");
+        file.setTags(newTags);
         file.setExpirationDelay(3);
 
         assertEquals(2L, file.getId());
@@ -69,7 +83,16 @@ class FileTest {
         assertSame(newOwner, file.getOwner());
         assertEquals("newToken", file.getFileToken());
         assertEquals("newHashedPassword", file.getPassword());
+        assertEquals(newTags, file.getTags());
         assertEquals(3, file.getExpirationDelay());
+    }
+
+    @Test
+    void shouldAcceptEmptyTags() {
+        file.setTags(Set.of());
+
+        assertNotNull(file.getTags());
+        assertTrue(file.getTags().isEmpty());
     }
 
     @Test
@@ -95,6 +118,7 @@ class FileTest {
             owner,
             "token123",
             "hashedPassword",
+            Set.of("travail", "important"),
             7,
             file.getCreated_at(),
             file.getUpdated_at()

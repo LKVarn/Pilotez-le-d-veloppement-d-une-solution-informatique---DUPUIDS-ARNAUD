@@ -1,7 +1,8 @@
-
 package com.datashare.backend.mapper;
 
 import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,10 +22,13 @@ class FileDtoSimplifiedMapperTest {
 
     @Test
     void shouldMapFileDTOSimplifiedToEntity() {
+        Set<String> tags = Set.of("travail", "important");
+
         FileDTOSimplified dto = new FileDTOSimplified(
             "document.pdf",
             "password123",
-            7
+            7,
+            tags
         );
 
         File file = mapper.toEntity(dto);
@@ -33,6 +37,7 @@ class FileDtoSimplifiedMapperTest {
         assertEquals("document.pdf", file.getName());
         assertEquals("password123", file.getPassword());
         assertEquals(7, file.getExpirationDelay());
+        assertEquals(tags, file.getTags());
     }
 
     @Test
@@ -40,7 +45,8 @@ class FileDtoSimplifiedMapperTest {
         FileDTOSimplified dto = new FileDTOSimplified(
             "document.pdf",
             "password123",
-            7
+            7,
+            Set.of()
         );
 
         File file = mapper.toEntity(dto);
@@ -57,13 +63,30 @@ class FileDtoSimplifiedMapperTest {
         FileDTOSimplified dto = new FileDTOSimplified(
             "document.pdf",
             null,
-            7
+            7,
+            Set.of()
         );
 
         File file = mapper.toEntity(dto);
 
         assertNotNull(file);
         assertNull(file.getPassword());
+    }
+
+    @Test
+    void shouldMapEmptyTags() {
+        FileDTOSimplified dto = new FileDTOSimplified(
+            "document.pdf",
+            "password123",
+            7,
+            Set.of()
+        );
+
+        File file = mapper.toEntity(dto);
+
+        assertNotNull(file);
+        assertNotNull(file.getTags());
+        assertTrue(file.getTags().isEmpty());
     }
 
     @Test

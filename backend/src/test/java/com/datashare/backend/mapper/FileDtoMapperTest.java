@@ -1,7 +1,8 @@
-
 package com.datashare.backend.mapper;
 
 import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,13 +25,18 @@ class FileDtoMapperTest {
     @Test
     void shouldMapFileDTOToEntity() {
         User owner = new User();
+        Set<String> tags = Set.of("travail", "important");
 
         FileDTO dto = new FileDTO(
+            1L,
             "document.pdf",
             owner,
             "token123",
             "password123",
-            7
+            7,
+            null,
+            false,
+            tags
         );
 
         File file = mapper.toEntity(dto);
@@ -41,16 +47,21 @@ class FileDtoMapperTest {
         assertEquals("token123", file.getFileToken());
         assertEquals("password123", file.getPassword());
         assertEquals(7, file.getExpirationDelay());
+        assertEquals(tags, file.getTags());
     }
 
     @Test
     void shouldIgnoreIdAndTimestamps() {
         FileDTO dto = new FileDTO(
+            1L,
             "document.pdf",
             new User(),
             "token123",
             "password123",
-            7
+            7,
+            null,
+            false,
+            Set.of()
         );
 
         File file = mapper.toEntity(dto);
@@ -63,17 +74,42 @@ class FileDtoMapperTest {
     @Test
     void shouldMapNullPassword() {
         FileDTO dto = new FileDTO(
+            1L,
             "document.pdf",
             new User(),
             "token123",
             null,
-            7
+            7,
+            null,
+            false,
+            Set.of()
         );
 
         File file = mapper.toEntity(dto);
 
         assertNotNull(file);
         assertNull(file.getPassword());
+    }
+
+    @Test
+    void shouldMapEmptyTags() {
+        FileDTO dto = new FileDTO(
+            1L,
+            "document.pdf",
+            new User(),
+            "token123",
+            "password123",
+            7,
+            null,
+            false,
+            Set.of()
+        );
+
+        File file = mapper.toEntity(dto);
+
+        assertNotNull(file);
+        assertNotNull(file.getTags());
+        assertTrue(file.getTags().isEmpty());
     }
 
     @Test

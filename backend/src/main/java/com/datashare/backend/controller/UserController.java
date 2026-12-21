@@ -38,7 +38,7 @@ public class UserController {
     public ResponseEntity<?> register(@Valid @RequestBody RegisterDTO registerDTO) {
         userService.register(userDtoMapper.toEntity(registerDTO));
         log.info("Utilisateur enregistré");
-        log.debug("Information détaillé de l'utilisateur: " + registerDTO.firstName() + registerDTO.lastName() + registerDTO.username());
+        log.debug("Information détaillé de l'utilisateur: " + registerDTO.firstName() + registerDTO.lastName() + registerDTO.email());
         return new ResponseEntity<>(HttpStatus.CREATED);
     }
     

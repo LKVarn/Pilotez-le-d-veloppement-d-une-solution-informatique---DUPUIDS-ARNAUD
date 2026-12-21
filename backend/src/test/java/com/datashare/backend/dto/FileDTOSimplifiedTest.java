@@ -1,10 +1,10 @@
-
 package com.datashare.backend.dto;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Set;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -24,12 +24,18 @@ class FileDTOSimplifiedTest {
         validator = factory.getValidator();
     }
 
+    @AfterEach
+    void tearDown() {
+        factory.close();
+    }
+
     @Test
     void shouldCreateValidFileDTOSimplified() {
         FileDTOSimplified dto = new FileDTOSimplified(
             "document.pdf",
             "password123",
-            7
+            7,
+            Set.of()
         );
 
         assertTrue(validator.validate(dto).isEmpty());
@@ -40,7 +46,8 @@ class FileDTOSimplifiedTest {
         FileDTOSimplified dto = new FileDTOSimplified(
             "",
             "password123",
-            7
+            7,
+            Set.of()
         );
 
         Set<ConstraintViolation<FileDTOSimplified>> violations =
@@ -56,7 +63,8 @@ class FileDTOSimplifiedTest {
         FileDTOSimplified dto = new FileDTOSimplified(
             null,
             "password123",
-            7
+            7,
+            Set.of()
         );
 
         assertFalse(validator.validate(dto).isEmpty());
@@ -67,7 +75,8 @@ class FileDTOSimplifiedTest {
         FileDTOSimplified dto = new FileDTOSimplified(
             "document.pdf",
             "abc",
-            7
+            7,
+            Set.of()
         );
 
         Set<ConstraintViolation<FileDTOSimplified>> violations =
@@ -85,7 +94,8 @@ class FileDTOSimplifiedTest {
         FileDTOSimplified dto = new FileDTOSimplified(
             "document.pdf",
             "abcdef",
-            7
+            7,
+            Set.of()
         );
 
         assertTrue(validator.validate(dto).isEmpty());
@@ -96,7 +106,8 @@ class FileDTOSimplifiedTest {
         FileDTOSimplified dto = new FileDTOSimplified(
             "document.pdf",
             null,
-            7
+            7,
+            Set.of()
         );
 
         assertTrue(validator.validate(dto).isEmpty());
@@ -107,7 +118,8 @@ class FileDTOSimplifiedTest {
         FileDTOSimplified dto = new FileDTOSimplified(
             "document.pdf",
             "password123",
-            null
+            null,
+            Set.of()
         );
 
         assertFalse(validator.validate(dto).isEmpty());
@@ -118,7 +130,8 @@ class FileDTOSimplifiedTest {
         FileDTOSimplified dto = new FileDTOSimplified(
             "document.pdf",
             "password123",
-            0
+            0,
+            Set.of()
         );
 
         assertFalse(validator.validate(dto).isEmpty());
@@ -129,7 +142,8 @@ class FileDTOSimplifiedTest {
         FileDTOSimplified dto = new FileDTOSimplified(
             "document.pdf",
             "password123",
-            -1
+            -1,
+            Set.of()
         );
 
         assertFalse(validator.validate(dto).isEmpty());
@@ -140,7 +154,8 @@ class FileDTOSimplifiedTest {
         FileDTOSimplified dto = new FileDTOSimplified(
             "document.pdf",
             "password123",
-            8
+            8,
+            Set.of()
         );
 
         Set<ConstraintViolation<FileDTOSimplified>> violations =
@@ -158,7 +173,78 @@ class FileDTOSimplifiedTest {
         FileDTOSimplified dto = new FileDTOSimplified(
             "document.pdf",
             "password123",
-            1
+            1,
+            Set.of()
+        );
+
+        assertTrue(validator.validate(dto).isEmpty());
+    }
+
+    // Tests des tags
+
+    @Test
+    void shouldAcceptEmptyTags() {
+        FileDTOSimplified dto = new FileDTOSimplified(
+            "document.pdf",
+            "password123",
+            7,
+            Set.of()
+        );
+
+        assertTrue(validator.validate(dto).isEmpty());
+    }
+
+    @Test
+    void shouldAcceptValidTags() {
+        FileDTOSimplified dto = new FileDTOSimplified(
+            "document.pdf",
+            "password123",
+            7,
+            Set.of("travail", "important", "projet")
+        );
+
+        assertTrue(validator.validate(dto).isEmpty());
+    }
+
+    @Test
+    void shouldRejectBlankTag() {
+        FileDTOSimplified dto = new FileDTOSimplified(
+            "document.pdf",
+            "password123",
+            7,
+            Set.of("")
+        );
+
+        assertFalse(validator.validate(dto).isEmpty());
+    }
+
+    @Test
+    void shouldRejectTagLongerThanFiftyCharacters() {
+        FileDTOSimplified dto = new FileDTOSimplified(
+            "document.pdf",
+            "password123",
+            7,
+            Set.of("a".repeat(51))
+        );
+
+        Set<ConstraintViolation<FileDTOSimplified>> violations =
+            validator.validate(dto);
+
+        assertEquals(1, violations.size());
+        assertEquals(
+            "tags",
+            violations.iterator().next().getPropertyPath()
+                .toString().split("\\[")[0]
+        );
+    }
+
+    @Test
+    void shouldAcceptTagWithExactlyFiftyCharacters() {
+        FileDTOSimplified dto = new FileDTOSimplified(
+            "document.pdf",
+            "password123",
+            7,
+            Set.of("a".repeat(50))
         );
 
         assertTrue(validator.validate(dto).isEmpty());

@@ -1,16 +1,11 @@
 package com.datashare.backend.service;
 
-import com.datashare.backend.entities.File;
-import com.datashare.backend.Repository.FileRepository;
-import com.datashare.backend.config.Ressource;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -21,9 +16,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.datashare.backend.Repository.FileRepository;
+import com.datashare.backend.config.Ressource;
+import com.datashare.backend.dto.FileDTO;
+import com.datashare.backend.entities.File;
+
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
-
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -200,6 +199,27 @@ public class FileService {
             return null;
         }
         return passwordEncoder.encode(rawPassword);
+    }
+
+    //calculer date expi
+    public FileDTO calculateExpiDate(File file) {
+
+    LocalDateTime expirationDate = file.getCreated_at()
+        .plusDays(file.getExpirationDelay());
+
+    boolean expired = LocalDateTime.now().isAfter(expirationDate);
+
+        return new FileDTO(
+            file.getId(),
+            file.getName(),
+            file.getOwner(),
+            file.getFileToken(),
+            file.getPassword(),
+            file.getExpirationDelay(),
+            file.getCreated_at(),
+            expired,
+            file.getTags()
+        );
     }
 
 }

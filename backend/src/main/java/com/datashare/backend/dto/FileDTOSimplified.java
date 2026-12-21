@@ -21,6 +21,6 @@ public record FileDTOSimplified(
     @Max(value = 7, message = "Le délai d'expiration ne peut pas dépasser 7 jours")
     Integer expirationDelay,
 
-    Set<@NotBlank @Size(max = 50, message = "Un tag ne peut pas dépasser 50 caractères") String> tags
+    Set<@NotBlank @Size(max = 30, message = "Un tag ne peut pas dépasser 30 caractères") String> tags
 
 ) {}

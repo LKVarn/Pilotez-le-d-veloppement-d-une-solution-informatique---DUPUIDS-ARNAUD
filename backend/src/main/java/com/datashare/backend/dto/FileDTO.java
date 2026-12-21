@@ -1,5 +1,7 @@
+
 package com.datashare.backend.dto;
 
+import java.time.LocalDateTime;
 import java.util.Set;
 
 import com.datashare.backend.entities.User;
@@ -9,6 +11,8 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 public record FileDTO(
+
+    Long id,
 
     String name,
 
@@ -22,5 +26,10 @@ public record FileDTO(
     @Positive
     Integer expirationDelay,
 
-    Set<@NotBlank @Size(max = 30, message = "Un tag ne peut pas dépasser 50 caractères") String> tags
+    LocalDateTime createdAt,
+
+    boolean expired,
+
+    Set<@NotBlank @Size(max = 30, message = "Un tag ne peut pas dépasser 30 caractères") String> tags
+
 ) {}
