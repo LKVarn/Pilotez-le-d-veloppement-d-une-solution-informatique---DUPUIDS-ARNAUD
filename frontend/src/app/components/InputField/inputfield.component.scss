@@ -1,0 +1,42 @@
+/* Propriétés communes */
+.input-field {
+  width: 300px !important;
+  height: 30px !important;
+
+  box-sizing: border-box;
+  padding: 0 16px;
+
+  background-color: #FFFFFF;
+  border: 1.5px solid #E1D9D5;
+  border-radius: 10px;
+
+  font-family: 'Roboto', sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  color: #2C2C2C;
+
+  outline: none;
+
+  transition: border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+/* Placeholder */
+.input-field::placeholder {
+  color: #AEA49B;
+  opacity: 1;
+}
+
+/* Focus */
+.input-field:focus {
+  border-color: #E2A277;
+  box-shadow: 0 0 0 2px rgba(226, 162, 119, 0.15);
+}
+
+.input-field:disabled {
+  background-color: #EBE6E3 !important;
+  color: #AEA49B !important;
+  border-color: #E1D9D5 !important;
+  cursor: not-allowed !important;
+  opacity: 1;
+}
