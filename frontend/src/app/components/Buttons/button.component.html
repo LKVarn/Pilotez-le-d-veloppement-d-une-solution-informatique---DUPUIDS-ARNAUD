@@ -9,8 +9,27 @@
   [type]="type"
   [disabled]="disabled">
 
-  <span class="button-icon">?</span>
-  {{ label }}
-  <span class="button-icon">?</span>
+  <span class="button-icon" *ngIf="showIcons" aria-hidden="true">
+    <ng-container *ngTemplateOutlet="uploadIcon" />
+  </span>
 
+  <span class="button-label">{{ label }}</span>
+
+  <span class="button-icon" *ngIf="showIcons" aria-hidden="true">
+    <ng-container *ngTemplateOutlet="uploadIcon" />
+  </span>
 </button>
+
+<ng-template #uploadIcon>
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.2"
+    stroke-linecap="round"
+    stroke-linejoin="round">
+    <path d="M17.5 18.5h.5a3.5 3.5 0 0 0 .6-6.94A5.5 5.5 0 0 0 8.1 9.4 4.2 4.2 0 0 0 6.5 18.5H7" />
+    <path d="M12 19v-7.5" />
+    <path d="m9 14.2 3-3 3 3" />
+  </svg>
+</ng-template>

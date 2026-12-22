@@ -12,7 +12,7 @@ Exemple
 */
 
 /* =========================================
-   1. VARIANTE PRIMARY
+1. VARIANTE PRIMARY
 ========================================= */
 
 .button-app.primary.etroit,
@@ -54,9 +54,8 @@ Exemple
   cursor: not-allowed;
 }
 
-
 /* =========================================
-   2. VARIANTE OUTLINE
+2. VARIANTE OUTLINE
 ========================================= */
 
 .button-app.outline.etroit,
@@ -89,9 +88,8 @@ Exemple
   cursor: not-allowed;
 }
 
-
 /* =========================================
-   3. VARIANTE BLANK
+3. VARIANTE BLANK
 ========================================= */
 
 .button-app.blank.etroit,
@@ -123,7 +121,6 @@ Exemple
   border-color: #E2A277;
 }
 
-/* Blank : état désactivé */
 .button-app.blank:disabled {
   background-color: #FFFFFF;
   color: #AEA49B;
@@ -137,9 +134,8 @@ Exemple
   border-color: #E1D9D5;
 }
 
-
 /* =========================================
-   4. VARIANTE BLACK
+4. VARIANTE BLACK
 ========================================= */
 
 .button-app.black.etroit,
@@ -165,14 +161,12 @@ Exemple
               color 0.25s ease;
 }
 
-/* Black : hover */
 .button-app.black.large:hover,
 .button-app.black.etroit:hover {
   background-color: #5C5C5C;
   border-color: #5C5C5C;
 }
 
-/* Black : état désactivé */
 .button-app.black:disabled {
   background-color: #F4EEE9;
   color: #AEA49B;
@@ -186,9 +180,8 @@ Exemple
   border: 1px solid transparent;
 }
 
-
 /* =========================================
-   5. TAILLES
+5. TAILLES
 ========================================= */
 
 .button-app.etroit {
@@ -199,12 +192,10 @@ Exemple
   line-height: 1.2;
 }
 
-
 /* =========================================
-   6. EFFETS HOVER
+6. EFFETS HOVER
 ========================================= */
 
-/* Hover Primary et Outline */
 .button-app.outline.etroit:hover,
 .button-app.outline.large:hover,
 .button-app.primary.large:hover,
@@ -213,24 +204,37 @@ Exemple
   border-color: #CF8C5E;
 }
 
-
 /* =========================================
-   7. ÉTATS DISABLED
+7. ÉTATS DISABLED
 ========================================= */
 
-/* Outline désactivé */
-.button-app.outline.large:disabled,
-.button-app.outline.etroit:disabled {
-  color: #AEA49B;
-  border-color: #E1D9D5;
-  cursor: not-allowed;
-}
-
-/* Hover sur Primary et Outline désactivés */
 .button-app.primary:disabled:hover,
 .button-app.outline:disabled:hover {
   background-color: #EBE6E3;
   color: #AEA49B;
   border-color: #E1D9D5;
   cursor: not-allowed;
+}
+
+/* =========================================
+8. ICÔNES & LIBELLÉ
+========================================= */
+
+.button-label {
+  display: inline-block;
+}
+
+.button-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.2em;
+  height: 1.2em;
+  flex-shrink: 0;
+}
+
+.button-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
