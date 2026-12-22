@@ -1,0 +1,22 @@
+<nav #navRef class="segmented-nav" aria-label="Filtre des éléments">
+  <span
+    *ngIf="slidingIndicator"
+    #indicatorRef
+    class="segmented-nav__indicator"
+    aria-hidden="true"
+  ></span>
+
+  <button
+    *ngFor="let item of items; trackBy: trackById"
+    #itemBtn
+    type="button"
+    class="segmented-nav__item"
+    [class.segmented-nav__item--active]="activeId === item.id"
+    [class.segmented-nav__item--instant]="!slidingIndicator"
+    [attr.aria-pressed]="activeId === item.id"
+    [attr.aria-current]="activeId === item.id ? 'page' : null"
+    (click)="selectItem(item)"
+  >
+    {{ item.label }}
+  </button>
+</nav>
