@@ -234,14 +234,3 @@ Exemple
   border-color: #E1D9D5;
   cursor: not-allowed;
 }
-
-
-/* =========================================
-   8. GRILLE DE PRÉSENTATION
-========================================= */
-
-.button-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1px;
-}
