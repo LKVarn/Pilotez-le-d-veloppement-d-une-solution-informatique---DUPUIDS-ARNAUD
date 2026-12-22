@@ -1,0 +1,234 @@
+/* =========================================
+   1. VARIANTE PRIMARY
+========================================= */
+
+.button-app.primary.etroit,
+.button-app.primary.large {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  padding: 12px 24px;
+  background-color: #F9E7DB;
+  border: 1.75px solid #E2A277;
+  border-radius: 10px;
+
+  font-family: 'Roboto', sans-serif;
+  font-size: 1.125rem;
+  color: #BA681F;
+  font-weight: 500;
+  cursor: pointer;
+
+  transition: background-color 0.15s ease,
+              border-color 0.15s ease,
+              transform 0.1s ease;
+}
+
+.button-app.primary.large:disabled,
+.button-app.primary.etroit:disabled {
+  background-color: #EBE6E3;
+  color: #AEA49B;
+  border-color: #E1D9D5;
+  cursor: not-allowed;
+}
+
+.button-app.primary.large:disabled:hover,
+.button-app.primary.etroit:disabled:hover {
+  background-color: #DED9D7;
+  color: #AEA49B;
+  border-color: #E1D9D5;
+  cursor: not-allowed;
+}
+
+
+/* =========================================
+   2. VARIANTE OUTLINE
+========================================= */
+
+.button-app.outline.etroit,
+.button-app.outline.large {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  padding: 12px 24px;
+  background-color: #FFFFFF;
+  border: 1.75px solid #E2A277;
+  border-radius: 10px;
+
+  font-family: 'Roboto', sans-serif;
+  font-size: 1.125rem;
+  color: #BA681F;
+  font-weight: 500;
+  cursor: pointer;
+
+  transition: background-color 0.15s ease,
+              border-color 0.15s ease,
+              transform 0.1s ease;
+}
+
+.button-app.outline.large:disabled,
+.button-app.outline.etroit:disabled {
+  color: #AEA49B;
+  border-color: #E1D9D5;
+  cursor: not-allowed;
+}
+
+
+/* =========================================
+   3. VARIANTE BLANK
+========================================= */
+
+.button-app.blank.etroit,
+.button-app.blank.large {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  padding: 12px 24px;
+  background-color: #FFFFFF;
+  border: 1px solid transparent;
+  border-radius: 10px;
+
+  font-family: 'Roboto', sans-serif;
+  font-size: 1.125rem;
+  color: #BA681F;
+  font-weight: 500;
+  cursor: pointer;
+
+  transition: background-color 0.15s ease,
+              border-color 0.25s ease,
+              color 0.25s ease;
+}
+
+.button-app.blank.large:hover,
+.button-app.blank.etroit:hover {
+  background-color: #FFFFFF;
+  border-color: #E2A277;
+}
+
+/* Blank : état désactivé */
+.button-app.blank:disabled {
+  background-color: #FFFFFF;
+  color: #AEA49B;
+  border: 1px solid transparent;
+  cursor: not-allowed;
+}
+
+.button-app.blank:disabled:hover {
+  background-color: #FFFFFF;
+  color: #AEA49B;
+  border-color: #E1D9D5;
+}
+
+
+/* =========================================
+   4. VARIANTE BLACK
+========================================= */
+
+.button-app.black.etroit,
+.button-app.black.large {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  padding: 12px 24px;
+  background-color: #2C2C2C;
+  border: 1px solid transparent;
+  border-radius: 10px;
+
+  font-family: 'Roboto', sans-serif;
+  font-size: 1.125rem;
+  color: #DAD6D2;
+  font-weight: 500;
+  cursor: pointer;
+
+  transition: background-color 0.15s ease,
+              border-color 0.25s ease,
+              color 0.25s ease;
+}
+
+/* Black : hover */
+.button-app.black.large:hover,
+.button-app.black.etroit:hover {
+  background-color: #5C5C5C;
+  border-color: #5C5C5C;
+}
+
+/* Black : état désactivé */
+.button-app.black:disabled {
+  background-color: #F4EEE9;
+  color: #AEA49B;
+  border: 1px solid transparent;
+  cursor: not-allowed;
+}
+
+.button-app.black:disabled:hover {
+  background-color: #DED8D3;
+  color: #AEA49B;
+  border: 1px solid transparent;
+}
+
+
+/* =========================================
+   5. TAILLES
+========================================= */
+
+.button-app.etroit {
+  line-height: 0.6;
+}
+
+.button-app.large {
+  line-height: 1.2;
+}
+
+
+/* =========================================
+   6. EFFETS HOVER
+========================================= */
+
+/* Hover Primary et Outline */
+.button-app.outline.etroit:hover,
+.button-app.outline.large:hover,
+.button-app.primary.large:hover,
+.button-app.primary.etroit:hover {
+  background-color: #F8DEC9;
+  border-color: #CF8C5E;
+}
+
+
+/* =========================================
+   7. ÉTATS DISABLED
+========================================= */
+
+/* Outline désactivé */
+.button-app.outline.large:disabled,
+.button-app.outline.etroit:disabled {
+  color: #AEA49B;
+  border-color: #E1D9D5;
+  cursor: not-allowed;
+}
+
+/* Hover sur Primary et Outline désactivés */
+.button-app.primary:disabled:hover,
+.button-app.outline:disabled:hover {
+  background-color: #EBE6E3;
+  color: #AEA49B;
+  border-color: #E1D9D5;
+  cursor: not-allowed;
+}
+
+
+/* =========================================
+   8. GRILLE DE PRÉSENTATION
+========================================= */
+
+.button-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+}
