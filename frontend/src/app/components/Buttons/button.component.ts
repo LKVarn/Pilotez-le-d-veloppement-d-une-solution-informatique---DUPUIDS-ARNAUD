@@ -9,4 +9,5 @@ import { Component, Input } from '@angular/core';
 export class ButtonComponent {
   @Input() label = 'label';
   @Input() type: 'button' | 'submit' = 'button';
+  @Input() disabled = false;
 }
