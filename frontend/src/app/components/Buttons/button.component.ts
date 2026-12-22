@@ -7,6 +7,6 @@ import { Component, Input } from '@angular/core';
   styleUrl: './button.component.css'
 })
 export class ButtonComponent {
-  @Input() label = 'Click me';
+  @Input() label = 'label';
   @Input() type: 'button' | 'submit' = 'button';
 }
