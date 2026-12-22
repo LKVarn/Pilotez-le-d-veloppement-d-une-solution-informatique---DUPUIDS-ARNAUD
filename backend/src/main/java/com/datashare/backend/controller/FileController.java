@@ -51,7 +51,7 @@ public class FileController {
             throw new IllegalArgumentException("Le fichier est vide ou manquant");
         }
 
-        User owner = userService.getCurrentUser();
+        User owner = fileService.getCurrentOwner();
 
         // 404 : utilisateur introuvable
         if (owner == null) {

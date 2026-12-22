@@ -20,6 +20,7 @@ import com.datashare.backend.Repository.FileRepository;
 import com.datashare.backend.config.Ressource;
 import com.datashare.backend.dto.FileDTO;
 import com.datashare.backend.entities.File;
+import com.datashare.backend.entities.User;
 
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
@@ -33,6 +34,7 @@ import lombok.extern.slf4j.Slf4j;
 public class FileService {
 
     private final FileRepository fileRepository;
+    private final UserService userService;
     private final Ressource ressource;
     
     private final PasswordEncoder passwordEncoder;
@@ -60,6 +62,8 @@ public class FileService {
         if (Files.exists(targetPath)) {
             throw new IllegalArgumentException("Un fichier portant ce nom existe déjà");
         }
+
+        getCurrentOwner();
 
         File savedFile = fileRepository.save(file);
         
@@ -235,6 +239,10 @@ public class FileService {
             expired,
             file.getTags()
         );
+    }
+
+    public User getCurrentOwner() {
+        return userService.getCurrentUser();
     }
 
 }
