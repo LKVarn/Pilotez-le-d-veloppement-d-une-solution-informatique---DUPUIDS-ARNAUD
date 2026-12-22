@@ -1,0 +1,15 @@
+<select
+  class="dropdown-field"
+  [value]="value"
+  [disabled]="disabled">
+
+  <option value="" disabled selected>
+    {{ placeholder }}
+  </option>
+
+  @for (option of options; track option) {
+    <option [value]="option">
+      {{ option }}
+    </option>
+  }
+</select>
