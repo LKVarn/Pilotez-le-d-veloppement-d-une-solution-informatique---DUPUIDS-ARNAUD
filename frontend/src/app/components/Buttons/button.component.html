@@ -1,11 +1,16 @@
-<button [type]="type">
-  {{ label }}
-</button>
+<button
+  class="button-app"
+  [class.primary]="variant === 'primary'"
+  [class.outline]="variant === 'outline'"
+  [class.blank]="variant === 'blank'"
+  [class.black]="variant === 'black'"
+  [class.large]="size === 'large'"
+  [class.etroit]="size === 'etroit'"
+  [type]="type"
+  [disabled]="disabled">
 
-<div class="button-item">
-  <button class="button-app" type="button">
-    <span class="button-icon">?</span>
-    {{ label }}
-    <span class="button-icon">?</span>
-  </button>
-</div>
+  <span class="button-icon">?</span>
+  {{ label }}
+  <span class="button-icon">?</span>
+
+</button>
