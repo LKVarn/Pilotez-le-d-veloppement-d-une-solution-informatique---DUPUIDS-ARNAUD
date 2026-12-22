@@ -1,17 +1,25 @@
 package com.datashare.backend.controller;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
+import org.springframework.core.io.Resource;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
@@ -41,9 +49,9 @@ public class FileController {
     private final UserService userService;
 
     // Créer un fichier
-    @PostMapping("/files")
+    @PostMapping(value = "/files", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<String> createFile(
-            @Valid @RequestPart("fileDto") FileDTOSimplified fileDtoSimplified,
+            @Valid @ModelAttribute FileDTOSimplified fileDtoSimplified,
             @RequestPart("file") MultipartFile multipartFile) {
 
         // 400 : fichier vide ou manquant
@@ -51,7 +59,7 @@ public class FileController {
             throw new IllegalArgumentException("Le fichier est vide ou manquant");
         }
 
-        User owner = fileService.getCurrentOwner();
+        User owner = userService.getCurrentUser();
 
         // 404 : utilisateur introuvable
         if (owner == null) {
@@ -155,28 +163,26 @@ public class FileController {
         return ResponseEntity.noContent().build();
     }
 
-    /*
+    
  // Téléchargement du fichier
     @GetMapping("/download/{id}")
-    public ResponseEntity<byte[]> downloadFile(
+    public ResponseEntity<Resource> downloadFile(
             @PathVariable Long id,
             @RequestHeader(value = "X-File-Password", required = false) String password)
             throws IOException {
 
-        File file = fileService.getFileById(id);
-
-        byte[] fileContent = fileService.downloadFile(id, password);
-
+        FileDTO file = fileService.getFileById(id);
+        Resource resource = fileService.downloadFile(id, password);
+        
         return ResponseEntity.ok()
                 .header(
                         HttpHeaders.CONTENT_DISPOSITION,
                         ContentDisposition.attachment()
-                                .filename(file.getName(), StandardCharsets.UTF_8)
+                                .filename(file.name(), StandardCharsets.UTF_8)
                                 .build()
-                                .toString()
-                )
+                                .toString())
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .contentLength(fileContent.length)
-                .body(fileContent);
-    } */
+                .contentLength(resource.contentLength())
+                .body(resource);
+    }
 }

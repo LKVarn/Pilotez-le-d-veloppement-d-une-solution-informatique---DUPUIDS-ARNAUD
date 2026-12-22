@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -20,7 +22,6 @@ import com.datashare.backend.Repository.FileRepository;
 import com.datashare.backend.config.Ressource;
 import com.datashare.backend.dto.FileDTO;
 import com.datashare.backend.entities.File;
-import com.datashare.backend.entities.User;
 
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
@@ -34,7 +35,6 @@ import lombok.extern.slf4j.Slf4j;
 public class FileService {
 
     private final FileRepository fileRepository;
-    private final UserService userService;
     private final Ressource ressource;
     
     private final PasswordEncoder passwordEncoder;
@@ -62,8 +62,6 @@ public class FileService {
         if (Files.exists(targetPath)) {
             throw new IllegalArgumentException("Un fichier portant ce nom existe déjà");
         }
-
-        getCurrentOwner();
 
         File savedFile = fileRepository.save(file);
         
@@ -129,8 +127,9 @@ public class FileService {
     }
 
  // Télécharger le contenu physique d'un fichier à partir de son identifiant
-    public byte[] downloadFile(Long id, String password) throws IOException {
+    public Resource downloadFile(Long id, String password) throws IOException {
 
+        //TODO UTILISER LA fonction prévue pour récuperer le fichier
         File file = fileRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
                         "File not found with id: " + id));
@@ -154,7 +153,7 @@ public class FileService {
         }
 
         // Lire le fichier depuis uploads
-        return Files.readAllBytes(filePath);
+        return new FileSystemResource(filePath);
     }
 
     // Vérifie le mot de passe uniquement si le fichier est protégé
@@ -219,14 +218,31 @@ public class FileService {
 
         boolean expired = false;
 
-        if (file.getCreated_at() != null
-                && file.getExpirationDelay() != null) {
+        if (file.getCreated_at() != null && file.getExpirationDelay() != null) 
+        {
 
-            LocalDateTime expirationDate = file.getCreated_at()
-                .plusDays(file.getExpirationDelay());
-
+            LocalDateTime expirationDate = file.getCreated_at().plusDays(file.getExpirationDelay());
             expired = !LocalDateTime.now().isBefore(expirationDate);
         }
+        
+    if (expired)
+    {
+        //TODO A déplacer 
+        Path uploadDirectory = ressource.getUploadDirectory()
+                .toAbsolutePath().normalize();
+        Path filePath = uploadDirectory.resolve(file.getName()).normalize();
+        if (!filePath.startsWith(uploadDirectory)) {
+            
+            throw new IllegalArgumentException("Invalid file path");
+        }
+
+        try {
+            Files.deleteIfExists(filePath);
+            fileRepository.delete(file);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Impossible de supprimer le fichier expiré", e);
+        }
+    }
 
     return new FileDTO(
             file.getId(),
@@ -239,10 +255,6 @@ public class FileService {
             expired,
             file.getTags()
         );
-    }
-
-    public User getCurrentOwner() {
-        return userService.getCurrentUser();
     }
 
 }
