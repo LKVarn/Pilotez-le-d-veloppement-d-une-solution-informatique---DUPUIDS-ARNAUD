@@ -1,0 +1,84 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.upload-logo {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 140px;
+  height: 140px;
+}
+
+.upload-logo__pulse {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background-color: rgba(17, 9, 28, 0.28);
+  pointer-events: none;
+  z-index: 1;
+  animation: upload-logo-pulse 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+.upload-logo__button {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: #11091C;
+  color: #FFFFFF;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.upload-logo__button:hover {
+  transform: scale(1.04);
+  background-color: #1C102A;
+}
+
+.upload-logo__button:active {
+  transform: scale(0.96);
+}
+
+.upload-logo__button:focus-visible {
+  outline: 3px solid #FFFFFF;
+  outline-offset: 3px;
+}
+
+.upload-logo__icon {
+  width: 32px;
+  height: 32px;
+}
+
+@keyframes upload-logo-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  75% {
+    opacity: 0.25;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .upload-logo__pulse {
+    animation: none;
+    transform: scale(1.35);
+    opacity: 0.35;
+  }
+}
