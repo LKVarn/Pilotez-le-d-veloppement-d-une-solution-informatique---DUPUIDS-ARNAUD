@@ -1,9 +1,5 @@
 package com.datashare.backend.controller;
 
-import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -24,6 +20,10 @@ import com.datashare.backend.dto.RegisterDTO;
 import com.datashare.backend.entities.User;
 import com.datashare.backend.mapper.UserDtoMapper;
 import com.datashare.backend.service.UserService;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @RestController
@@ -69,7 +69,7 @@ public class UserController {
             @Valid @RequestBody RegisterDTO registerDTO,
             Authentication authentication) {
 
-        User currentUser = userService.getUserByID(id);
+        User currentUser = userService.getUserByEmail(authentication.getName());
 
         if (!currentUser.getId().equals(id)) {
             throw new AccessDeniedException("Vous ne pouvez modifier que votre propre compte");
@@ -101,14 +101,14 @@ public class UserController {
     public ResponseEntity<Void> deleteUser(
             @PathVariable Long id,
             Authentication authentication) {
-        User currentUser = userService.getUserByID(id);
+        User currentUser = userService.getUserByEmail(authentication.getName());
 
         if (!currentUser.getId().equals(id)) {
             throw new AccessDeniedException("Vous ne pouvez supprimer que votre propre compte");
         }
 
         userService.deleteUser(id);
-        log.info("The user: " + authentication.getName() + currentUser.getId() + " have been deleted");
+        log.info("The user: {} {} has been deleted", authentication.getName(), currentUser.getId());
 
         return ResponseEntity.noContent().build();
     }

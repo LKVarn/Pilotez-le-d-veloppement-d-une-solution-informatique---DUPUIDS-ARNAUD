@@ -23,7 +23,6 @@ import com.datashare.backend.config.Ressource;
 import com.datashare.backend.dto.FileDTO;
 import com.datashare.backend.entities.File;
 import com.datashare.backend.exception.FileExpiredException;
-import com.datashare.backend.mapper.FileDtoMapperImpl;
 
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;

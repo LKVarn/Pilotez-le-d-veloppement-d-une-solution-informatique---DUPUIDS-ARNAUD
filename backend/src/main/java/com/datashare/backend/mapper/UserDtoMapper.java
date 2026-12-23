@@ -1,10 +1,11 @@
 package com.datashare.backend.mapper;
 
-import com.datashare.backend.dto.RegisterDTO;
-import com.datashare.backend.entities.User;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
+
+import com.datashare.backend.dto.RegisterDTO;
+import com.datashare.backend.entities.User;
 
 @Mapper(componentModel = "spring",
         unmappedTargetPolicy = ReportingPolicy.ERROR)
