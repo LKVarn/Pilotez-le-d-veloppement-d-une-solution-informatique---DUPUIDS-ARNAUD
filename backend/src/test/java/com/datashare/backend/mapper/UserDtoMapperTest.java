@@ -1,92 +1,59 @@
-
 package com.datashare.backend.mapper;
 
-import static org.junit.jupiter.api.Assertions.*;
-
-import org.junit.jupiter.api.BeforeEach;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import org.junit.jupiter.api.Test;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import com.datashare.backend.dto.RegisterDTO;
 import com.datashare.backend.entities.User;
 
-import org.mapstruct.factory.Mappers;
-
 class UserDtoMapperTest {
 
-    private UserDtoMapper userDtoMapper;
-
-    @BeforeEach
-    void setUp() {
-        userDtoMapper = Mappers.getMapper(UserDtoMapper.class);
-    }
+    // Implémentation générée par MapStruct à la compilation
+    private final UserDtoMapper mapper = new UserDtoMapperImpl();
 
     @Test
-    void testToEntity() {
-        // Arrange
-        RegisterDTO dto = new RegisterDTO(
-            "John",
-            "Doe",
-            "johndoe@mail.com",
-            "password123"
-        );
+    void toEntity_copieLesChampsDuDto() {
+        RegisterDTO dto = mock(RegisterDTO.class);
+        when(dto.firstName()).thenReturn("Jean");
+        when(dto.lastName()).thenReturn("Dupont");
+        when(dto.email()).thenReturn("a@b.fr");
+        when(dto.password()).thenReturn("secret");
 
-        // Act
-        User user = userDtoMapper.toEntity(dto);
+        User user = mapper.toEntity(dto);
 
-        // Assert
-        assertNotNull(user);
-
-        assertEquals("John", user.getFirstName());
-        assertEquals("Doe", user.getLastName());
-        assertEquals("johndoe@mail.com", user.getEmail());
-        assertEquals("password123", user.getPassword());
-    }
-
-    @Test
-    void testIgnoredFieldsAreNull() {
-        // Arrange
-        RegisterDTO dto = new RegisterDTO(
-            "John",
-            "Doe",
-            "johndoe",
-            "password123"
-        );
-
-        // Act
-        User user = userDtoMapper.toEntity(dto);
-
-        // Assert
+        assertEquals("Jean", user.getFirstName());
+        assertEquals("Dupont", user.getLastName());
+        assertEquals("a@b.fr", user.getEmail());
+        assertEquals("secret", user.getPassword());
         assertNull(user.getId());
         assertNull(user.getCreated_at());
         assertNull(user.getUpdated_at());
     }
 
     @Test
-    void testToEntityWithNullFields() {
-        // Arrange
-        RegisterDTO dto = new RegisterDTO(
-            null,
-            null,
-            null,
-            null
-        );
+    void toDTO_copieLesChampsDeLUtilisateur() {
+        User user = new User();
+        user.setFirstName("Jean");
+        user.setLastName("Dupont");
+        user.setEmail("a@b.fr");
 
-        // Act
-        User user = userDtoMapper.toEntity(dto);
+        RegisterDTO dto = mapper.toDTO(user);
 
-        // Assert
-        assertNotNull(user);
-
-        assertNull(user.getFirstName());
-        assertNull(user.getLastName());
-        assertNull(user.getEmail());
-        assertNull(user.getPassword());
+        assertEquals("Jean", dto.firstName());
+        assertEquals("Dupont", dto.lastName());
+        assertEquals("a@b.fr", dto.email());
     }
 
     @Test
-    void testToEntityWithNullDTO() {
-        User user = userDtoMapper.toEntity(null);
+    void toEntity_null() {
+        assertNull(mapper.toEntity(null));
+    }
 
-        assertNull(user);
+    @Test
+    void toDTO_null() {
+        assertNull(mapper.toDTO(null));
     }
 }
