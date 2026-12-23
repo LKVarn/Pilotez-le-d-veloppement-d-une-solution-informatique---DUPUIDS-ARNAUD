@@ -22,6 +22,8 @@ import com.datashare.backend.Repository.FileRepository;
 import com.datashare.backend.config.Ressource;
 import com.datashare.backend.dto.FileDTO;
 import com.datashare.backend.entities.File;
+import com.datashare.backend.exception.FileExpiredException;
+import com.datashare.backend.mapper.FileDtoMapperImpl;
 
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
@@ -75,7 +77,7 @@ public class FileService {
         return savedFile;
     }
 
- // Supprimer un fichier à partir de son identifiant
+    // Supprimer un fichier à partir de son identifiant
     public void deleteFile(Long id) {
         File file = fileRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("File not found with id: " + id));
@@ -108,10 +110,12 @@ public class FileService {
 
     // Récupérer un fichier à partir de son identifiant
     public FileDTO getFileById(Long id) {
-        File file = fileRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("File not found with id: " + id));
+        return calculateExpiDate(findFileEntity(id));
+    }
 
-        return calculateExpiDate(file);
+    private File findFileEntity(Long id) {
+        return fileRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("File not found with id: " + id));
     }
 
     // Modifier les informations d'un fichier
@@ -126,13 +130,10 @@ public class FileService {
         fileRepository.save(file);
     }
 
- // Télécharger le contenu physique d'un fichier à partir de son identifiant
+    // Télécharger le contenu physique d'un fichier à partir de son identifiant
     public Resource downloadFile(Long id, String password) throws IOException {
 
-        //TODO UTILISER LA fonction prévue pour récuperer le fichier
-        File file = fileRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException(
-                        "File not found with id: " + id));
+        File file = findFileEntity(id);
 
         // Vérifier le mot de passe
         checkPassword(file, password);
@@ -205,7 +206,7 @@ public class FileService {
         }
     }
     
- // Hache le mot de passe s'il est renseigné, sinon le fichier n'est pas protégé (null)
+    // Hache le mot de passe s'il est renseigné, sinon le fichier n'est pas protégé (null)
     private String encodePassword(String rawPassword) {
         if (rawPassword == null || rawPassword.isBlank()) {
             return null;
@@ -213,27 +214,41 @@ public class FileService {
         return passwordEncoder.encode(rawPassword);
     }
 
-// Calculer la date d'expiration
+    // Calculer la date d'expiration
     public FileDTO calculateExpiDate(File file) {
-
         boolean expired = false;
 
-        if (file.getCreated_at() != null && file.getExpirationDelay() != null) 
-        {
-
+        if (file.getCreated_at() != null && file.getExpirationDelay() != null) {
             LocalDateTime expirationDate = file.getCreated_at().plusDays(file.getExpirationDelay());
             expired = !LocalDateTime.now().isBefore(expirationDate);
         }
-        
-    if (expired)
-    {
-        //TODO A déplacer 
+
+        if (expired) {
+            deleteExpiredFile(file);
+            throw new FileExpiredException("Ce fichier a expiré et n'est plus disponible");
+        }
+
+        return new FileDTO(
+                file.getId(),
+                file.getName(),
+                file.getOwner(),
+                file.getFileToken(),
+                file.getPassword(),
+                file.getExpirationDelay(),
+                file.getCreated_at(),
+                expired,
+                file.getTags()
+        );
+    }
+
+    // Supprimer un fichier expiré : sur le disque puis en base
+    private void deleteExpiredFile(File file) {
         Path uploadDirectory = ressource.getUploadDirectory()
                 .toAbsolutePath().normalize();
         Path filePath = uploadDirectory.resolve(file.getName()).normalize();
+
         if (!filePath.startsWith(uploadDirectory)) {
-            
-            throw new IllegalArgumentException("Invalid file path");
+            throw new IllegalStateException("Invalid file path " + file.getId());
         }
 
         try {
@@ -243,18 +258,4 @@ public class FileService {
             throw new UncheckedIOException("Impossible de supprimer le fichier expiré", e);
         }
     }
-
-    return new FileDTO(
-            file.getId(),
-            file.getName(),
-            file.getOwner(),
-            file.getFileToken(),
-            file.getPassword(),
-            file.getExpirationDelay(),
-            file.getCreated_at(),
-            expired,
-            file.getTags()
-        );
-    }
-
 }
