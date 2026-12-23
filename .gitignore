@@ -1,26 +1,39 @@
-.project
-
-# Compiled class file
+# Build Maven et rapports (JaCoCo, Surefire)
+target/
+jacoco.exec
 *.class
 
-# Log file
+# IDE
+.project
+.classpath
+.settings/
+.factorypath
+.vscode/
+.idea/
+*.iml
+
+# Secrets et configuration locale
+.env
+.env.*
+!.env.example
+
+# Logs
 *.log
+hs_err_pid*
+replay_pid*
 
-# BlueJ files
-*.ctxt
-
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
-
-# Package Files #
+# Archives
 *.jar
 *.war
-*.nar
 *.ear
+*.nar
 *.zip
 *.tar.gz
 *.rar
 
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
-hs_err_pid*
-replay_pid*
+# Garder le Maven Wrapper
+!**/.mvn/wrapper/maven-wrapper.jar
+
+# Système
+.DS_Store
+Thumbs.db
