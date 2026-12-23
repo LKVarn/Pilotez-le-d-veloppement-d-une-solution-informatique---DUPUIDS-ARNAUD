@@ -306,6 +306,22 @@ public class GlobalExceptionHandler {
         );
     }
 
+       // Erreur 410 : fichier expiré
+    @ExceptionHandler(FileExpiredException.class)
+    public ResponseEntity<ErrorResponse> handleFileExpired(
+            FileExpiredException ex,
+            HttpServletRequest request
+    ) {
+        log.warn("Fichier expiré sur {} : {}",
+                request.getRequestURI(), ex.getMessage());
+
+        return buildResponse(
+                HttpStatus.GONE,
+                ex.getMessage(),
+                request
+        );
+    }
+
     // Erreur 413 : fichier trop volumineux
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<ErrorResponse> handleFileTooLarge(
